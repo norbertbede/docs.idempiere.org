@@ -1,0 +1,281 @@
+---
+sidebar_position: 13
+sidebar_label: "Search field"
+description: The Search field lets back-office users find and pick a record from a large table, such as a Business Partner on a Sales Order, through an Info Window.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [WSearchEditor]
+  edition: CE
+  status: draft
+---
+# Search field
+
+import {
+  ComponentHero, Usage, DoDont, Do, Dont, Anatomy, Marker, Verdict,
+  States, State, Storyboard, Frame, Swatches, Footnotes,
+  MockField, MockDialog, MockPanel,
+} from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="Type part of a name, or open the Info Window, and pick one record from a large table. Business Partner, Product, Order and Invoice are Search fields on almost every document."
+  meta={[
+    ['Used for', 'Large, growing tables'],
+    ['Opens', 'Info Window'],
+    ['Look', 'iceblue_c theme on the ZK breeze base'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockPanel title="Sales Order" width={360}>
+    <MockField label="Organization" value="HQ" kind="list" width={340} />
+    <MockField label="Document Type" value="Standard Order" kind="list" width={340} />
+    <MockField label="Business Partner" value="Tree Farm Inc." zoomable mandatory width={340} highlight />
+    <MockField label="Partner Location" value="Anywhere" kind="list" mandatory width={340} />
+  </MockPanel>
+  <MockDialog
+    title="Business Partner Info"
+    criteria={[['Name', 'farm%'], ['Customer', '✓']]}
+    columns={['Name', 'City', 'Open Balance']}
+    rows={[['Tree Farm Inc.', 'NJ Town', '0.00'], ['Seed Farm Inc.', 'Small Village', '0.00']]}
+    width={300}
+  />
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The drawings use the colours, sizes and states of the default iceblue_c theme (on the ZK breeze base), and GardenWorld records. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['Tables that grow: partners, products, orders, invoices.', 'Users type part of a name or number.', 'Users need more columns to choose.']}
+  avoid={['Short, stable tables (Currency, UOM): a drop-down list.', 'A fixed set of values: a List.', 'Several records at once: multiple selection.']}
+/>
+
+## Anatomy
+
+<Anatomy
+  parts={[
+    ['Label', 'Underlined: click to open the record.'],
+    ['Mandatory star', 'Small star after the label.'],
+    ['Input', 'Shows the record name. Type here to search.'],
+    ['Search button', '24 × 24 px. Opens the Info Window.'],
+    ['Suggestions', 'Optional list while typing.'],
+  ]}
+>
+  <div style={{ position: 'relative', padding: '12px 0 78px' }}>
+    <MockField label="Business Partner" value="farm" state="focus" mandatory zoomable list={['Seed Farm Inc.', 'Tree Farm Inc.']} width={380} />
+    <Marker n={1} style={{ left: 30, top: -8 }} />
+    <Marker n={2} style={{ left: 130, top: -8 }} />
+    <Marker n={3} style={{ left: 220, top: -8 }} />
+    <Marker n={4} style={{ left: 362, top: -8 }} />
+    <Marker n={5} style={{ left: 330, top: 70 }} />
+  </div>
+</Anatomy>
+
+## States and variants
+
+| State | Search field |
+| --- | --- |
+| Empty | Empty input; Enter or the button opens the Info Window. |
+| Loading | Spinner while searching; the button can't be clicked. |
+| Error | A mandatory field that is empty is marked red until filled, and the save names it. |
+| Read-only or processed | Grey input; the value and the link to the record stay. |
+| No permission | The Info Window and the suggestions list only records the role can access. |
+| Many rows | Nothing is loaded until the user searches; the Info Window pages its results. |
+
+<States>
+  <State name="Empty" note="Border --zk-input-element-border-color">
+    <MockField label="Business Partner" width={240} />
+  </State>
+  <State name="Mandatory, empty" note="Red label and border until filled">
+    <MockField label="Business Partner" mandatory width={240} />
+  </State>
+  <State name="Focus" note="Yellow background --zk-input-element-focus-background-color">
+    <MockField label="Business Partner" value="farm" state="focus" width={240} />
+  </State>
+  <State name="Filled" note="Label becomes a link to the record">
+    <MockField label="Business Partner" value="Tree Farm Inc." zoomable width={240} />
+  </State>
+  <State name="Button hover" note="--zk-field-editor-action-hover-background-color">
+    <MockField label="Business Partner" value="Tree Farm Inc." state="hover" width={240} />
+  </State>
+  <State name="Searching" note="Spinner; the button can't be clicked">
+    <MockField label="Business Partner" value="farm" state="busy" width={240} />
+  </State>
+  <State name="Suggestions" note="When Autocomplete is on">
+    <div style={{ paddingBottom: 52 }}>
+      <MockField label="Business Partner" value="pat" state="focus" list={['Patio Fun, Inc.']} width={240} />
+    </div>
+  </State>
+  <State name="Read-only" note="Grey --zk-input-element-readonly-background-color">
+    <MockField label="Business Partner" value="Tree Farm Inc." state="readonly" width={240} />
+  </State>
+</States>
+
+### Variants
+
+<States>
+  <State name="Filtered by a rule" note="Sales Order => Business Partner: inactive and summary partners never show.">
+    <MockDialog title="Business Partner Info" columns={['Name']} rows={[['Tree Farm Inc.'], ['Seed Farm Inc.']]} width={200} />
+  </State>
+  <State name="Filtered by a Reference" note="Sales Invoice => Employee: the same partner table, employees only.">
+    <MockDialog title="Business Partner Info" columns={['Name', 'Employee']} rows={[['GardenAdmin BP', '✓'], ['GardenUser BP', '✓']]} width={210} />
+  </State>
+  <State name="Open search" note="Payment and Receipt => Invoice: no filter; the user narrows in the dialog.">
+    <MockField label="Invoice" value="" width={220} />
+  </State>
+  <State name="Drives the next fields" note="Sales Order: Partner Location and Contact follow the partner.">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <MockField label="Business Partner" value="Tree Farm Inc." width={220} />
+      <MockField label="Partner Location" value="Anywhere" kind="list" width={220} highlight />
+    </div>
+  </State>
+</States>
+
+## Behaviour
+
+<Storyboard>
+  <Frame step="1" title="Type part of the name.">
+    <MockField label="Business Partner" value="farm" state="focus" width={220} />
+  </Frame>
+  <Frame step="2" title="Tab. Two matches, so the Info Window opens with the text.">
+    <MockDialog title="Business Partner Info" columns={['Name']} rows={[['Seed Farm Inc.'], ['Tree Farm Inc.']]} width={190} />
+  </Frame>
+  <Frame step="3" title="Pick one. The field is filled.">
+    <MockField label="Business Partner" value="Tree Farm Inc." zoomable width={220} />
+  </Frame>
+  <Frame step="4" title="The next field now lists only this partner's addresses.">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <MockField label="Business Partner" value="Tree Farm Inc." zoomable width={220} />
+      <MockField label="Partner Location" value="Anywhere" kind="list" width={220} highlight />
+    </div>
+  </Frame>
+</Storyboard>
+
+One match skips the dialog: type `pat`, press Tab, and Patio Fun, Inc. is set. Cancel in the dialog puts the old value back.
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Tab skips the search button. Enter in an empty field opens the dialog. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+## Wording
+
+The label is the name of the column's element, in the user's language. The dialog's title, criteria and column headers come from the Info Window definition. See [Content](./content).
+
+## Look
+
+<Swatches
+  tokens={[
+    ['--zk-input-element-border-color', '#ececec', 'Input border'],
+    ['--zk-input-element-focus-background-color', '#ffffcc', 'Focused input'],
+    ['--zk-input-element-readonly-background-color', '#f0f0f0', 'Read-only input'],
+    ['--zk-field-editor-mandatory-border-color', 'red', 'Mandatory, empty'],
+    ['--zk-field-editor-action-hover-background-color', '#7ac8ff', 'Button hover'],
+    ['--zk-grid-header-background-color', '#e0f2ff', 'Info Window column header'],
+    ['--zk-body-text-color', '#1e293b', 'Text'],
+    ['--zk-color-primary', '#0093F9', 'Primary'],
+  ]}
+/>
+
+These values are for reading the theme, not for use in code; see [Foundations](./foundations#colour-roles). The tokens are CSS custom properties of the iceblue_c theme (`theme.css.dsp`). The theme is chosen with the System Configurator key `ZK_THEME` (default `iceblue_c`); ZK's own base theme is `breeze`. Override any token in a theme fragment's `custom.css.dsp`, or per role with Theme Customization. Base size: 12 px, system font stack.
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Search for Business Partner. The window opens fast because only the current value loads.">
+    <MockField label="Business Partner" value="Tree Farm Inc." width={260} />
+  </Do>
+  <Dont caption="A drop-down for Business Partner. It loads every partner, up to 10000, each time.">
+    <div style={{ paddingBottom: 96 }}>
+      <MockField label="Business Partner" value="C&W Construction" kind="list" width={260} list={['C&W Construction', 'Patio Fun, Inc.', 'Seed Farm Inc.', '… 9,997 more']} />
+    </div>
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do caption="Build the filter in: the dialog only offers what is allowed here.">
+    <MockDialog title="Business Partner Info" columns={['Name', 'Employee']} rows={[['GardenAdmin BP', '✓'], ['GardenUser BP', '✓']]} width={230} />
+  </Do>
+  <Dont caption="Leave users to tick the right filter themselves. They will pick the wrong record.">
+    <MockDialog title="Business Partner Info" criteria={[['Employee', ' ']]} columns={['Name', 'Employee']} rows={[['Tree Farm Inc.', ''], ['GardenUser BP', '✓']]} width={230} />
+  </Dont>
+</DoDont>
+
+## In the business flow
+
+<Storyboard>
+  <Frame step="1" title="Sales Order 60003">
+    <MockField label="Business Partner" value="Seed Farm Inc." width={210} />
+  </Frame>
+  <Frame step="2" title="Shipment (Customer)">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <MockField label="Business Partner" value="Seed Farm Inc." width={210} />
+      <MockField label="Order" value="60003" width={210} />
+    </div>
+  </Frame>
+  <Frame step="3" title="Sales Invoice">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <MockField label="Business Partner" value="Seed Farm Inc." width={210} />
+      <MockField label="Order" value="60003" width={210} />
+    </div>
+  </Frame>
+  <Frame step="4" title="Payment and Receipt">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <MockField label="Business Partner" value="Seed Farm Inc." width={210} />
+      <MockField label="Invoice" value="" width={210} />
+    </div>
+  </Frame>
+</Storyboard>
+
+The same field appears in Purchase Order (procure to pay) and in forms such as Payment Allocation and Create lines from.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Make a column a Search field | Reference = Search | Table and Column |
+| Filter what users can pick | Dynamic Validation, for example `C_BPartner (Trx)` | Table and Column, or the field |
+| Give the field its own table rules | Reference Key, for example `C_BPartner Employee` | Table and Column, or the field |
+| Show suggestions while typing | Autocomplete | Table and Column |
+| Limit suggestions | `ZK_SEARCH_AUTO_COMPLETE_MAX_ROWS` (500), `ZK_SEARCH_AUTO_COMPLETE_TIMEOUT` (1 s) | System Configurator |
+| Choose the dialog | Info Window on the Reference, or the table's default Info Window | Reference, Info Window |
+
+<details>
+<summary>For developers</summary>
+
+- Editor `WSearchEditor` (display types Search 30 and Search UU 200235), built on `ComboEditorBox`: a ZK [Div](https://docs.zkoss.org/zk_component_ref/div) with a [Combobox](https://docs.zkoss.org/zk_component_ref/combobox) and a [Button](https://docs.zkoss.org/zk_component_ref/button) (`tabindex=-1`).
+- Replace it with `IEditorFactory`; replace the dialog with `IInfoFactory`; replace the lookup with `ILookupFactory`.
+- The dialog it opens is a [list report](./floorplans#list-report).
+
+Canonical code shape, as forms such as `WAllocation` build it (`WAllocation.java:491-494`):
+
+```java
+MLookup lookupBP = MLookupFactory.get(Env.getCtx(), form.getWindowNo(), 0,
+        AD_Column_ID, DisplayType.Search);   // C_Invoice.C_BPartner_ID
+WSearchEditor bpartnerSearch = new WSearchEditor("C_BPartner_ID", true, false, true, lookupBP);
+bpartnerSearch.addValueChangeListener(this);
+```
+
+</details>
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/zk.xml:128 (breeze), org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/theme/ITheme.java:23 (iceblue_c), org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/theme/ThemeManager.java:82 (ZK_THEME), org.idempiere.zk.iceblue_c.theme/src/web/theme/iceblue_c/css/theme.css.dsp:11-180 (tokens). -->
+
+<!-- TODO: verify: Autocomplete default on Sales Order and Purchase Order Business Partner in upstream; Tree Farm Inc. location name and city in a clean GardenWorld. -->
+
+</Footnotes>
+
+## Related pages
+
+- [Floorplans: list report](./floorplans#list-report)
+- [Web UI principles](./principles)
+- [Foundations](./foundations)
+- [Content](./content)

@@ -1,0 +1,142 @@
+---
+sidebar_position: 3
+sidebar_label: "Foundations"
+description: The visual foundations of the iDempiere web client as the default theme defines them, type, colour roles, icons, layout and the states every screen must show.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: foundation
+  origin: idempiere
+  edition: CE
+  status: draft
+---
+# Foundations
+
+import { ComponentHero, Swatches } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="The look of every screen comes from the theme, not from the screen. This page describes what the default theme already defines, so new windows, forms and gadgets use it instead of inventing their own."
+  meta={[
+    ['Theme', 'iceblue_c, on the ZK breeze base'],
+    ['Chosen with', 'System Configurator key ZK_THEME'],
+    ['Defined in', 'theme.css.dsp and its fragments'],
+  ]}
+/>
+
+:::info Draft
+
+This page describes the default theme as it is. It adds no new design. The rules under each section are recommendations for the community to review.
+
+:::
+
+## When to use
+
+Read this page before you build anything that the Application Dictionary does not draw for you: a custom form, a dashboard gadget, a dialog. Windows, Info Windows and process dialogs already follow these foundations.
+
+## Theme
+
+iDempiere chooses its theme with the System Configurator key `ZK_THEME`. The default is `iceblue_c`, which runs on ZK's own base theme `breeze`. A theme defines its values as CSS custom properties in `theme.css.dsp`, and its styles in fragments such as `form.css.dsp`, `grid.css.dsp` and `info-window.css.dsp`. See [Web UI themes](/docs/basic-development/plugin-development/plugin-webui-themes).
+
+**Rule:** a screen never sets its own colours, fonts or sizes. It uses the theme's style classes (`sclass`), and a theme changes them for every screen at once.
+
+## Type
+
+| Use | Variable | Default |
+| --- | --- | --- |
+| Base text | `--zk-base-font-size` | 12 px |
+| Larger text | `--zk-screen-font-size-large`, `--zk-screen-font-size-x-large` | 13 px, 14 px |
+| Smaller text | `--zk-screen-font-size-small` | 11 px |
+| Mobile | `--zk-mobile-font-size` | 15 px |
+| Font | `--zk-base-title-font-family`, `--zk-base-content-font-family` | The system font stack |
+
+**Rule:** use the base size for content. Headings inside a form use the theme class `form-label-heading`, not a font size of their own.
+
+## Spacing and density
+
+The theme is built for density: 12 px text, compact rows and narrow gaps, so a window shows many fields and rows at once. Field labels sit left of the input by default, except on small mobile screens, where they sit above. The System Configurator keys `ZK_FIELD_LABEL_ABOVE_INPUT`, `ZK_FIELD_MOBILE_LABEL_ABOVE_INPUT` and `ZK_FIELD_MOBILE_SMALL_WIDTH_LABEL_ABOVE_INPUT` put them above.
+
+**Rule:** don't add margins or padding to make a screen look lighter. Lay fields out in a grid of label and input pairs, as windows and process dialogs do.
+
+## Colour roles
+
+The theme names its variables by component, not by meaning. The table maps each meaning to the variables the theme uses for it.
+
+<Swatches
+  tokens={[
+    ['--zk-color-primary', '#0093F9', 'Primary: selected, focused, active'],
+    ['--zk-body-text-color', '#1e293b', 'Text'],
+    ['--zk-body-background-color', '#f4f6f9', 'Page background'],
+    ['--zk-input-element-border-color', '#ececec', 'Input border'],
+    ['--zk-input-element-focus-background-color', '#ffffcc', 'Focused input'],
+    ['--zk-input-element-readonly-background-color', '#f0f0f0', 'Read-only input'],
+    ['--zk-field-editor-mandatory-border-color', 'red', 'Mandatory and empty'],
+    ['--zk-font-icons-error-message-color', 'red', 'Error message icon'],
+    ['--zk-font-icons-info-message-color', 'blue', 'Information message icon'],
+    ['--zk-grid-header-background-color', '#e0f2ff', 'Grid column header'],
+  ]}
+/>
+
+:::note
+
+These values are for reading the theme, not for use in code. Code uses the theme's style classes. A colour copied into a screen breaks the moment the theme or the user's theme changes.
+
+:::
+
+**Rule:** never show a status by colour alone. Pair it with a text or an icon, as the client does with the mandatory marker `*` next to the red border.
+
+## Icons
+
+Icons come from the theme. Code asks for them by name with `ThemeManager.getThemeResource("images/…")`, so a theme can replace them. When the System Configurator key `ZK_THEME_USE_FONT_ICON_FOR_IMAGE` is `Y`, the client uses font icons instead of images; the font is set by `--zk-icon-font-family` (FontAwesome in iceblue_c). Without the key, the code default is `N`.
+
+**Rule:** use only icons the theme provides. No emoji, no icons pasted from elsewhere.
+
+## Layout
+
+| Need | Use |
+| --- | --- |
+| Fill the space available | `hflex` and `vflex` on the component |
+| A row or column of components | `Hlayout` and `Vlayout`, or the iDempiere `FlexHlayout` and `FlexVlayout` |
+| Label and input pairs | `Grid` with `Rows` and `Row`, from `GridFactory` |
+| Areas around a centre, such as parameters above results | `Borderlayout` with north, center and south |
+| The actions at the bottom | `ConfirmPanel` |
+
+**Rule:** size with `hflex` and `vflex`, not with fixed pixel widths and heights. Fixed sizes break on small screens and in other languages.
+
+## Elevation and motion
+
+Pages add no shadows, gradients, rounded cards or animation. The theme decides how popups and dialogs stand out.
+
+## States
+
+Every screen shows each state below. The second column is how the client shows it today; rows marked Recommended are the rule where the client has no standard yet.
+
+| State | How the client shows it |
+| --- | --- |
+| Empty | Recommended: there is no standard empty-state component. Show a short text from an AD_Message in the place where the results would be, and say what the user can do. |
+| Loading | A busy mask with a text such as "Processing" or "Loading" (`Clients.showBusy`), or `BusyDialog` for long work. |
+| Error | A field error marks the field; a save error lists the empty mandatory fields; other errors appear in a dialog or the status line. See the content guidelines for wording. |
+| Read-only or processed | Editors switch to read-only and keep the value visible, with the read-only background. |
+| No permission | The role does not see the window, record or field; a window without Read Write access opens read-only. |
+| Many rows | Lists and grids page their rows instead of loading them all. |
+
+<!-- TODO: verify: how a window grid and an Info Window show zero rows today (a text, or an empty grid) -->
+<!-- TODO: verify: what a user sees when a zoom or a link leads to a record the role cannot access -->
+
+<details>
+<summary>For developers</summary>
+
+- Read a theme value only through the theme: style classes (`setSclass`, `LayoutUtils.addSclass`), `ThemeManager.getThemeResource()` for images, `ThemeManager.isUseFontIconForImage()` for the icon mode.
+- The style classes of forms are in `fragment/form.css.dsp`, for example `form-label`, `form-label-heading`, `form-button`, `confirm-panel`, `status`, `status-info`, `busy-dialog`. Use these before you write a class of your own. A plugin that needs a new class adds it to a theme fragment, not to an inline style.
+- A plugin can add or replace theme styles with a theme fragment; see [Web UI themes](/docs/basic-development/plugin-development/plugin-webui-themes).
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/zk.xml:128 (breeze), org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/theme/ITheme.java:23 (iceblue_c), ThemeManager.java:82 (ZK_THEME), ThemeManager.java:190 (getThemeResource), ThemeManager.java:261-263 and ThemePreferenceInitiator.java:86 (font icons, default false), org.idempiere.zk.iceblue_c.theme/src/web/theme/iceblue_c/css/theme.css.dsp:7-28, 88, 110-112, 145, 177-180 (variables), fragment/form.css.dsp (form classes), org.adempiere.webui.apps.BusyDialog, InfoPanel.java:2453 and TreeSearchPanel.java:557 (Clients.showBusy). -->
+
+</details>
+
+## Related pages
+
+- [Web UI principles](./principles)
+- [Content](./content)
+- [Floorplans](./floorplans)
+- [ZK components and editions](../zk-components-and-editions)

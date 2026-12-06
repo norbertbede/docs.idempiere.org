@@ -1,0 +1,175 @@
+---
+sidebar_position: 8
+sidebar_label: "Process dialog"
+description: The process dialog of the iDempiere web client, description, parameters, run options and the result, for every process and report with parameters.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [AbstractProcessDialog, ProcessDialog, ProcessModalDialog, ProcessParameterPanel]
+  edition: CE
+  status: draft
+---
+# Process dialog
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockField, MockPanel } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="Every process and report with parameters opens the same dialog: what it does, the parameters, how to run it, and the result. Most actions that are not record editing are processes, so this is one of the most used screens in the client."
+  meta={[
+    ['Floorplan', 'Process dialog'],
+    ['Defined in', 'Report & Process window'],
+    ['Opens from', 'Menu, a button, an Info Window'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockPanel title="Open Items" width={340}>
+    <MockField label="Business Partner" value="" width={320} />
+    <MockField label="Sales Transaction" value="Yes" kind="list" width={320} />
+  </MockPanel>
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['An action with inputs: generate, import, recalculate, close a period.', 'A report with filters.', 'An action on a record, started from a button in a window.']}
+  avoid={['Users must pick records from a list first: an Info Window with a process.', 'The action needs several screens of interaction: a custom form.']}
+/>
+
+## Anatomy
+
+1. **Description:** what the process does, from its description in the dictionary (translated, or from the user's customization).
+2. **Parameters:** the process parameters, as label and input pairs, with the same field logic as windows.
+3. **Run options**, where they apply: print format and report type for reports; run as a background job, and how to be notified when it ends.
+4. **Actions:** OK and Cancel.
+5. **Result:** the process message and log, or the report.
+
+## States and variants
+
+| State | Process dialog |
+| --- | --- |
+| Empty | The parameters with their default values. |
+| Loading | The busy mask while the process runs in the foreground. |
+| Error | OK with an empty mandatory parameter stops with a message (`FillMandatory`). A process error shows in the result. |
+| Read-only or processed | Not used: parameters are always editable. |
+| No permission | A role without Process Access does not see the process. |
+| Many rows | Long work runs as a background job, and the user is notified when it ends. |
+
+### Variants
+
+The process's Show Help setting decides how the dialog opens:
+
+| Show Help | What happens |
+| --- | --- |
+| Show Help | The dialog opens with the description and parameters. |
+| Don't Show Help | A process without parameters starts at once. |
+| Run silently, take defaults | The process runs with its default values, without the dialog. |
+| Ask user (for future use) | Not used yet. |
+
+A process can also force where it runs: Force Background runs it as a job, Force Foreground hides the option.
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Changes a parameter | Dependent parameters update. Column callouts do not run in a process dialog. |
+| Presses OK | Mandatory parameters are checked, then the process runs. |
+| Ticks run as a background job | The notification choice appears; the dialog can be closed while the job runs. |
+| Runs a report | The report opens in the report viewer with the chosen print format and type. |
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Parameters and buttons are reachable with Tab. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+| [Error identification (WCAG 3.3.1)](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) | <Verdict v="Partly" /> | An empty mandatory parameter is reported in text when the user presses OK. |
+
+## Wording
+
+The process name says what it does, with a verb: Generate Invoices, Create Lines From. The description is one or two sentences about the result, not about how it works. Parameter labels are element names. See [Content](./content).
+
+## Look
+
+The dialog takes its look from the theme (`parameter-process.css.dsp`). See [Foundations](./foundations#colour-roles).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Give every parameter a default the user usually wants.">
+    <MockPanel title="Generate Invoices" width={260}>
+      <MockField label="Date Invoiced" value="2026-12-06" kind="none" width={240} />
+    </MockPanel>
+  </Do>
+  <Dont caption="Don't make the user fill a parameter the context already knows.">
+    <MockPanel title="Generate Invoices" width={260}>
+      <MockField label="Organization" value="" mandatory width={240} />
+    </MockPanel>
+  </Dont>
+</DoDont>
+
+- Do describe in the process description what the result will be.
+- Don't build a custom form only to collect parameters and run one action: that is a process.
+
+## In the business flow
+
+At the end of order to cash, invoices are generated from shipments with a process, and reports such as Open Items show what is still unpaid.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Add parameters | Parameter tab | Report & Process |
+| Open without the dialog | Show Help | Report & Process |
+| Always run as a job, or never | Force Background, Force Foreground | Report & Process |
+| Background jobs by default | `BACKGROUND_JOB_BY_DEFAULT` (`N`) | System Configurator |
+| Give a role the process | Process Access | Role |
+
+<details>
+<summary>For developers</summary>
+
+- `AbstractProcessDialog` builds the dialog; `ProcessDialog` opens it from the menu, `ProcessModalDialog` from a button. `ProcessParameterPanel` builds the parameters and validates them (`validateParameters`).
+- `IProcessParameterListener` reacts to parameter changes, since column callouts do not run here.
+- The process itself is an `SvrProcess`; it reports its result with `addLog` and its return message.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `Window` (the dialog) | [Window](https://docs.zkoss.org/zk_component_ref/window) | CE |
+| `Grid` (parameters) | [Grid](https://docs.zkoss.org/zk_component_ref/grid) | CE |
+| `Checkbox` (run as job) | [Checkbox](https://docs.zkoss.org/zk_component_ref/checkbox) | CE |
+
+Canonical code shape: a process returns its result message with `@Element@` placeholders, as upstream processes do.
+
+```java
+@Override
+protected String doIt() throws Exception {
+    int count = 0;
+    // ... do the work, count what was done
+    return "@Processed@ #" + count;   // @...@ is translated when the result is shown
+}
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/apps/AbstractProcessDialog.java:128-134 (run as job, notification type), 213-226 (description), 215-273 (ShowHelp handling), 293-295 (print format, report type), 412-455 (run as job, BACKGROUND_JOB_BY_DEFAULT, Force Background and Foreground), 618-691 and 906 (validateParameters, FillMandatory); org.adempiere.base/src/org/compiere/model/X_AD_Process.java:629-635 (Show Help values). Callouts not running in parameters: from the pilot page "How fields work". -->
+
+<!-- Code shape: org.adempiere.base/src/org/idempiere/fa/process/A_Depreciation_Workfile_Build.java:86. IProcessParameterListener: apps/ProcessParameterPanel.java, Extensions.java. -->
+
+<!-- @...@ translation: org.adempiere.base/src/org/compiere/process/SvrProcess.java:304 (Msg.parseTranslation, then setSummary). -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Floorplans: process dialog](./floorplans#process-dialog)
+- [Web UI principles](./principles)
+- [Info Window](./info-window)
+- [Content](./content)

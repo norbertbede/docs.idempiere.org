@@ -1,0 +1,217 @@
+---
+sidebar_position: 6
+sidebar_label: "Window and tabs"
+description: The window is the object page of the iDempiere web client, one record with its header tab, detail tabs, toolbar, breadcrumb and status bar.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [ADWindow, ADWindowContent, ADTabpanel, DetailPane]
+  edition: CE
+  status: draft
+---
+# Window and tabs
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockField, MockPanel, MockTabs } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="A window shows one record and the records that belong to it: a header tab on top, detail tabs below. Every window has the same toolbar, breadcrumb, record navigation and status bar, so users learn it once."
+  meta={[
+    ['Floorplan', 'Object page'],
+    ['Defined in', 'Window, Tab & Field'],
+    ['Opens', 'In a new desktop tab'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockPanel title="Sales Order" width={360}>
+    <MockField label="Document No" value="60003" kind="none" width={340} />
+    <MockField label="Business Partner" value="Seed Farm Inc." zoomable width={340} />
+    <MockField label="Date Ordered" value="2026-12-01" kind="none" width={340} />
+  </MockPanel>
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['Users create, read and change records of one table.', 'A record has lines or related records: order and order lines, partner and locations.', 'The record moves through a document lifecycle.']}
+  avoid={['Users mainly search and pick: an Info Window (list report).', 'Users run an action with parameters: a process.', 'A task spans several tables at once, such as matching: a custom form.']}
+/>
+
+### Case A: one kind of record
+
+<MockPanel title="Product Category" width={340}>
+  <MockField label="Name" value="Flowers" kind="none" width={320} />
+  <MockTabs tabs={['Assigned Products', 'Translation', 'Accounting']} />
+</MockPanel>
+
+The record stands alone; detail tabs only add facts about it.
+
+### Case B: master and detail
+
+<MockPanel title="Sales Order" width={340}>
+  <MockField label="Business Partner" value="Seed Farm Inc." zoomable width={320} />
+  <MockTabs tabs={['Order Line', 'Order Tax', 'Payment Schedule']} />
+</MockPanel>
+
+Lines first, calculated tabs next, accounting last. No deeper than two levels. Other examples: Business Partner with Contact and Location; Purchase Invoice with Landed Costs under its lines.
+
+<!-- Tabs, levels, read-only and insert flags: windows 144, 143, 123 and 183, system rows of a local v14 dictionary (entity type D); the seed database is not in the upstream repository. TODO: verify: against a stock iDempiere 14 instance. -->
+
+## Anatomy
+
+From top to bottom:
+
+1. **Toolbar:** the standard actions for the record: new, save, delete, find, refresh, print, the form and grid toggle, and more.
+2. **Breadcrumb:** the path from the top tab to the current tab, with record navigation and the record counter (for example `3/12`) on the right.
+3. **Status bar:** messages about the record and the last action, under the breadcrumb.
+4. **Header tab:** the current record, in form view or in grid view. Grid view is a mode of the same tab, not a separate page.
+5. **Detail pane:** the child tabs of the header tab, each with a small toolbar. The user can collapse it and drag its border.
+
+## States and variants
+
+| State | Window |
+| --- | --- |
+| Empty | A new record, with default values filled in. A tab without records opens a new record or an empty grid. |
+| Loading | The busy mask while the record or tab loads. |
+| Error | The save stops and lists the empty mandatory fields; other errors show in the status bar or a dialog. |
+| Read-only or processed | Fields become read-only once the document is processed, or when the tab, the role or the Read Only Logic says so. |
+| No permission | A role without Window Access for the window does not see it. Without Read Write the window opens read-only. |
+| Many rows | Grid view pages the records; find narrows them first. |
+
+<!-- TODO: verify: what a tab without records shows when it opens (a new record or an empty grid) -->
+
+### Variants
+
+- **Form view and grid view:** the same tab, one record or many rows. Single Row Layout decides which one a tab opens in.
+- **Sort tab:** a tab of type Sort lets the user order records with two lists instead of fields.
+- **Detail tab nesting:** Tab Level 1 tabs go in the detail pane of the header tab; deeper levels nest under the tab above.
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Picks a window in the menu | A new desktop tab opens. Opening the same window twice gives two tabs. |
+| Changes a field | Dependent fields update; the desktop tab title starts with `*` while there are unsaved changes. |
+| Moves to another record or tab | Real changes are saved first. A new record without real changes is dropped. |
+| Moves with a Commit Warning on the tab, or with auto commit off | iDempiere asks first (`SaveChanges?`). Answering no stays on the record. |
+| Closes a window with unsaved changes | iDempiere asks (`CloseUnSave?`). Answering no keeps the window open and returns focus to the last field. |
+| Opens a detail tab while the parent is unsaved | The detail tab stays read-only until the parent is saved. |
+
+With `ZK_AUTO_SAVE_CHANGES` = `Y`, the tab is saved after each field change, when all mandatory fields are filled, the tab has no Commit Warning, auto commit is on and the tab is not excluded.
+
+On a mobile client the detail pane starts collapsed, and swiping a desktop tab closes it.
+
+## Keyboard and accessibility
+
+| Keys | Action |
+| --- | --- |
+| Alt+N, Alt+S, Alt+D, Alt+F | New, save, delete, find |
+| Alt+T | Switch form and grid view |
+| Alt+Home, Alt+Left, Alt+Right, Alt+End | First, previous, next, last record |
+| Alt+Up, Alt+Down | Parent record, detail record |
+| Alt+X | Close the window (Esc too, with `USE_ESC_FOR_TAB_CLOSING` = `Y`) |
+| Alt+PgUp, Alt+PgDn | Previous and next desktop tab |
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | The shortcuts above cover the standard actions; fields are reachable with Tab. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+Arrow-key navigation between tabs and toolbar buttons is a ZK Enterprise Edition feature and is not available. See [ZK components and editions](../zk-components-and-editions).
+
+## Wording
+
+The window, tab and field names come from the dictionary, in the user's language. A tab's Commit Warning is shown as written: keep it to one sentence that says what will happen. See [Content](./content).
+
+## Look
+
+The window takes its look from the theme: status bar background, breadcrumb, sub-tab borders. See [Foundations](./foundations#colour-roles). Field Style and Label Style give emphasis to single fields without code; see [Styles on fields](/docs/new-features/v4.1/styles-on-fields).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Put what users check before completing a document at the top of the header tab.">
+    <MockPanel title="Sales Order" width={260}>
+      <MockField label="Business Partner" value="Seed Farm Inc." width={240} />
+      <MockField label="Date Promised" value="2026-12-10" kind="none" width={240} />
+    </MockPanel>
+  </Do>
+  <Dont caption="Don't add a custom form next to a window to show the same record differently. Change the window in the dictionary instead.">
+    <MockPanel title="Order overview (custom)" width={260}>
+      <MockField label="Partner" value="Seed Farm Inc." width={240} />
+    </MockPanel>
+  </Dont>
+</DoDont>
+
+- Do hide a detail tab with Display Logic when it does not apply to the header record.
+- Don't use a Commit Warning on tabs users save often: every move between records then asks first.
+
+## In the business flow
+
+Order to cash runs through four object pages: Sales Order, Shipment (Customer), Sales Invoice, Payment. Each has a header tab and its lines in the detail pane, and each document moves on with its Document Action button.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Put a tab in the detail pane | Tab Level 1 | Window, Tab & Field => Tab |
+| Open a tab in grid view | Single Row Layout off | Window, Tab & Field => Tab |
+| Make a tab read-only | Read Only, or Read Only Logic | Window, Tab & Field => Tab |
+| Show a detail tab only sometimes | Display Logic | Window, Tab & Field => Tab |
+| Ask before saving | Commit Warning | Window, Tab & Field => Tab |
+| Give a role the window | Window Access, Read Write | Role |
+| Hide toolbar buttons for a role | Toolbar button restrictions | Role |
+| Save after each change | `ZK_AUTO_SAVE_CHANGES`, `ZK_AUTO_SAVE_TABS_EXCLUDED` | System Configurator |
+| Limit desktop tab titles | `ZK_DESKTOP_TAB_MAX_TITLE_LENGTH` (30) | System Configurator |
+
+<details>
+<summary>For developers</summary>
+
+- `ADWindow` is created per opened window. `ADWindowContent` lays out toolbar, breadcrumb, status bar and the tab area (`CompositeADTabbox`: the header `ADTabpanel` and the `DetailPane`).
+- A custom tab type: give the tab its own Tab Type and register an `IADTabPanelFactory` that returns your `IADTabpanel` for that type and `null` otherwise.
+- React to window actions with a `WindowValidator` service; the property `AD_Window_UU` limits it to windows, and `events` to event types (before and after new, save, delete, print, copy, doc action, process and ignore).
+- Change a window through the dictionary and these extension points, never by adding components to `ADWindowContent`.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `component.Tabbox`, `Tab`, `Tabpanel` | [Tabbox](https://docs.zkoss.org/zk_component_ref/tabbox) | CE; keyboard support is EE |
+| `component.Borderlayout` (form container of `ADTabpanel`) | [Borderlayout](https://docs.zkoss.org/zk_component_ref/borderlayout) | CE |
+| `ADTabpanel`, `BreadCrumb`, `component.Panel` | [Div](https://docs.zkoss.org/zk_component_ref/div) | CE |
+| `component.ToolBar` (base of `ADWindowToolbar`) | [Toolbar](https://docs.zkoss.org/zk_component_ref/toolbar) | CE; arrow keys between buttons are EE |
+
+Canonical code shape of a window validator:
+
+```java
+@Component(service = WindowValidator.class, property = {"AD_Window_UU=<uuid>", "events=beforeSave"})
+public class MyWindowValidator implements WindowValidator {
+    @Override
+    public void onWindowEvent(WindowValidatorEvent event, Callback<Boolean> callback) {
+        callback.onCallback(Boolean.TRUE);   // let the action go on
+    }
+}
+```
+
+<!-- Checked against upstream 5228e70c2f: facts carried over from the pilot page "Windows and tabs" (2026-11-30, same commit): ADWindowContent.java:76-108, CompositeADTabbox, DetailPane, AbstractADWindowContent (SaveChanges?, CloseUnSave?), ADWindowToolbar.java:240-264 (Alt shortcuts), IADTabPanelFactory, WindowValidator, MSysConfig keys. -->
+
+<!-- Validator checked: adwindow/validator/WindowValidatorEventType.java:33-48 (event names), WindowValidatorManager.java:67-71 (AD_Window_UU, events), 253-263 (callback true continues). -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Floorplans: object page](./floorplans#object-page)
+- [Web UI principles](./principles)
+- [Search field](./search-field)
+- [Window handling](/docs/basic-functional/window-handling)
+- [Auto save current tab changes](/docs/new-features/v10/auto-save-current-tab-changes)
+- [Default display mode for detail tabs](/docs/new-features/v14/default-view-detail-tabs)

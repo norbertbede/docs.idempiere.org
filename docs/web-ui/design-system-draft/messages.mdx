@@ -1,0 +1,175 @@
+---
+sidebar_position: 10
+sidebar_label: "Messages and feedback"
+description: How the iDempiere web client tells users what happened, from the status line and field marks to notifications and dialogs, and which one to use when.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [Dialog, Messagebox, StatusBar, StatusBarPanel]
+  edition: CE
+  status: draft
+---
+# Messages and feedback
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockDialog } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="The client has a small set of ways to tell users what happened: the status line, field marks, a short notification, the busy mask, and a dialog. Pick the least interrupting one that still gets read. A dialog is for a decision, not for news."
+  meta={[
+    ['Kind', 'Feedback'],
+    ['Texts from', 'Message (AD_Message)'],
+    ['Blocking', 'Dialogs only'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+/>
+
+:::info Draft
+
+A design-system format proposal. The rules on this page are recommendations for the community to review.
+
+:::
+
+## When to use
+
+| What happened | Use | Blocks the user |
+| --- | --- | --- |
+| A save or action worked | Status line | No |
+| A field is wrong or missing | Field mark, and the status line names it | No |
+| An action failed | Status line as an error; it also pops up a short notification | No |
+| A short confirmation that does not belong to a record | Notification | No |
+| The client is working | Busy mask | Yes, for that screen, while it works |
+| The user must decide before anything happens | Dialog that asks | Yes |
+| The user must read something before going on | Dialog with OK | Yes |
+
+<Usage
+  use={['Inline or status-line feedback first.', 'A dialog that asks when the next step cannot be undone, such as deleting records or closing with unsaved changes.']}
+  avoid={['A dialog to say that a save worked.', 'Two messages for one event, such as a dialog and a notification.', 'A message box built from your own Window.']}
+/>
+
+## Anatomy
+
+- **Status line:** the text of the status bar under the breadcrumb of a window, or of the `StatusBarPanel` at the bottom of a form or process. It holds the last message, and a click shows the process log when there is one.
+- **Field mark:** the mandatory or error style on a field and its label.
+- **Notification:** a short pop-up at the edge of the tab that closes by itself.
+- **Busy mask:** a grey layer with a text such as "Processing" over the part of the screen that is working.
+- **Dialog:** a modal window with an icon (information, warning, error or question), the message, and OK, or OK and Cancel.
+
+## States and variants
+
+| State | Messages |
+| --- | --- |
+| Empty | No message: the status line stays blank. |
+| Loading | The busy mask. |
+| Error | Status line in the error style, with a pop-up that closes by itself: in windows after `ZK_ERROR_MSG_LIFETIME_MILLISECONDS` (3500 ms by default), in forms after 3500 ms. Or an error dialog when the user must read it first. |
+| Read-only or processed | Not used: messages do not change with the record state. |
+| No permission | A message that names what is missing, such as the role's access, not a technical error. |
+| Many rows | Not used. |
+
+### Variants
+
+The `Dialog` class has one method per intent: `info`, `warn`, `error`, `ask`, and `askForInput` for a single value. The icon and buttons follow from the method.
+
+## Behaviour
+
+| When | What happens |
+| --- | --- |
+| The status line of a window gets an error | A notification with the same text appears at the top left of the tab and closes by itself. |
+| The status line of a form gets a message | A pop-up with the text fades out after 3500 ms for an error, 1000 ms otherwise. |
+| The status line of a window gets a message on a small screen | The status line is not shown; a notification shows the message for 2000 ms instead. |
+| A dialog opens | The rest of the window cannot be used until the user answers. The answer comes back through a callback. |
+| The client works on a request | The busy mask covers the screen part until the work ends. |
+
+## Alerts and notices
+
+For users who are not looking at the screen that caused the message:
+
+- **Alert:** a scheduled rule finds records that need attention, such as overdue invoices. It reaches users as an email, a notice, or both, set by each user's Notification Type.
+- **Notice:** a message for one user, counted in the Activities gadget on the dashboard.
+- **Broadcast message:** an administrator's pop-up to everybody, a tenant or a role, such as planned downtime.
+
+Don't use an alert for what the user should see while working in a window: that is the status line or a dialog.
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.server/src/main/server/org/compiere/server/AlertProcessor.java:266-292 (email if isNotificationEMail, MNote if isNotificationNote); org.adempiere.base/src/org/compiere/model/MAlert.java:38, MAlertRule.java; X_AD_User.java:1231-1239 (Notification Type B, E, N, X), MUser.java:776-790; org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/dashboard/DPActivities.java:79-130 (notice, request, workflow, unprocessed counts); panel/BroadcastMessageWindow.java:56. org.adempiere.base/src/org/compiere/model/X_AD_BroadcastMessage.java:218-224 (just once, until acknowledge, until expiration), 261-265 (immediate, login, both), 447-451 (tenant, everybody, role). -->
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Dialog buttons are reachable with Tab and Enter. |
+| [Status messages (WCAG 4.1.3)](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) | <Verdict v="Gap" /> | Status line and notifications are not announced to screen readers. |
+| [Use of colour (WCAG 1.4.1)](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) | <Verdict v="Partly" /> | Errors are shown by colour and by text; the text says what is wrong. |
+
+## Wording
+
+Every message comes from AD_Message, so it is translated. Say what happened, why, and what to do next. The buttons of a question are OK and Cancel, so the question itself names the action: "Delete 3 records?" See [Content](./content#messages).
+
+## Look
+
+Dialog icons, the window status line and the notification colours come from the theme. The pop-up of a form's `StatusBarPanel` sets its colours in code. See [Foundations](./foundations#colour-roles).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Confirm a save in the status line, and ask only before an action that cannot be undone.">
+    <MockDialog title="Delete" columns={['Message']} rows={[['Delete 3 records?']]} width={240} />
+  </Do>
+  <Dont caption="Don't open a dialog to say that something worked.">
+    <MockDialog title="Information" columns={['Message']} rows={[['Saved successfully!']]} width={240} />
+  </Dont>
+</DoDont>
+
+- Don't show a stack trace or SQL error text to the user. Log it, and show a message that says what to do.
+- Don't stack dialogs: one decision at a time.
+
+## In the business flow
+
+Completing a Sales Order shows the result in the status line. Closing the order window with unsaved changes asks first (`CloseUnSave?`). Generating invoices shows the process log in the result, and a long run shows the busy mask or runs as a background job.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Add or translate a message | Message | Message window |
+| Keep error notifications in windows longer | `ZK_ERROR_MSG_LIFETIME_MILLISECONDS` (3500) | System Configurator |
+
+<details>
+<summary>For developers</summary>
+
+- `Dialog` (`org.adempiere.webui.window`) is the entry point; it translates the message key and opens an iDempiere `Messagebox` (`org.adempiere.webui.component`, a `Window`, not ZK's `Messagebox`).
+- Dialogs are not blocking calls on the server: `ask` returns at once, and the answer arrives in the `Callback`.
+- Window status line: `StatusBar.setStatusLine(text, error)`. Forms: `StatusBarPanel.setStatusLine(text, error)`.
+- Notification: `Clients.showNotification(text, Clients.NOTIFICATION_TYPE_INFO, component, position, duration)`.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `Messagebox` | [Window](https://docs.zkoss.org/zk_component_ref/window) | CE |
+| `StatusBar`, `StatusBarPanel` | [Div](https://docs.zkoss.org/zk_component_ref/div) | CE |
+| Notification (`Clients.showNotification`, `org.zkoss.zk.ui.util.Notification`) | A ZK utility, not a component | CE |
+
+Canonical code shape: ask before an action, act in the callback.
+
+```java
+Dialog.ask(windowNo, "DeleteRecord?", confirmed -> {
+    if (confirmed != null && confirmed) {
+        // delete, then report in the status line
+    }
+});
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/window/Dialog.java:57 (class), 108-130 (warn), 165-212 (error), 235-291 (ask with Callback), 332-516 (askForInput), 541-579 (info), 138 and 224 (Messagebox.showDialog); component/Messagebox.java:59 (extends Window); adwindow/StatusBar.java:159-202 (setStatusLine, error notification top_left, ZK_ERROR_MSG_LIFETIME_MILLISECONDS default 3500, info notification on small screens, 2000 ms), :39 (org.zkoss.zk.ui.util.Notification); panel/StatusBarPanel.java:59-62, 184-231 (own pop-up, 3500 ms error, 1000 ms info, inline colours); window/FindWindow.java:2939 (Clients.showNotification). -->
+
+<!-- Code shape: adwindow/AbstractADWindowContent.java:3150 ("DeleteRecord?"), window/FindWindow.java:2207 (lambda callback). -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Content](./content)
+- [Foundations](./foundations)
+- [Window and tabs](./window-and-tabs)
+- [Forms](./forms)

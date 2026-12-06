@@ -1,0 +1,179 @@
+---
+sidebar_position: 7
+sidebar_label: "Info Window"
+description: The Info Window is the list report of the iDempiere web client, criteria to find records, a paged result list and actions on the selected rows.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [InfoWindow, InfoPanel]
+  edition: CE
+  status: draft
+---
+# Info Window
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockDialog, MockTabs } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="An Info Window finds records: the user fills criteria, gets a paged list, and picks a record or runs a process on the selected rows. It opens from the menu or from a Search field."
+  meta={[
+    ['Floorplan', 'List report'],
+    ['Defined in', 'Info Window window'],
+    ['Opens from', 'Menu, Search field'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockDialog
+    title="Product Info"
+    criteria={[['Name', 'azalea%']]}
+    columns={['Name', 'On Hand']}
+    rows={[['Azalea Bush', '120']]}
+    width={300}
+  />
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['Users look for records by several criteria.', 'Users compare candidates before picking one.', 'Users act on several records at once: select rows, then run a process.']}
+  avoid={['Users edit one record and its lines: a window.', 'A short, stable list: a list field.', 'A one-off search screen in a custom form: define an Info Window instead, it gets paging, export and security for free.']}
+/>
+
+### Cases
+
+- **Pick for a field:** Business Partner Info, opened from the Business Partner field of a Sales Order.
+- **Look up, with related information:** Product Info from the menu, with tabs below the list.
+- **Select, then act:** Support Users vs Roles, with Activate, Deactivate and Delete.
+- **Open from a button:** Create lines from Invoice, from the button of an invoice. See [Create From](./pattern-create-from).
+
+<MockDialog title="Product Info" criteria={[['Name', 'azalea%']]} columns={['Name', 'On Hand']} rows={[['Azalea Bush', '120']]} width={300} />
+<MockTabs tabs={['Warehouse Stock', 'Substitute', 'ATP', 'Price']} />
+
+<!-- Cases: Info Window names, criteria, Related Info and Info Process rows from system rows of a local v14 dictionary (AD_InfoWindow 200000-200024); Support Users vs Roles: migration/i6.2/postgresql/201903271134_IDEMPIERE-3936.sql; Create lines from: migration/i9/postgresql/202209*_IDEMPIERE-5396.sql; Product Info tabs: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/info/InfoProductWindow.java:410-467, related tabs :545 and InfoWindow.java:1077-1084 (AD_InfoRelated); button opening an Info Window: adwindow/AbstractADWindowContent.java:3984-4018. TODO: verify: names and processes on a stock iDempiere 14 instance. -->
+
+## Anatomy
+
+1. **Criteria (top):** the query criteria of the Info Window. The area can be collapsed and resized.
+2. **Results (centre):** the result list, paged, with the columns defined for the Info Window. Related records can show below it.
+3. **Footer (bottom):** the `ConfirmPanel`: OK only when opened from a field, Cancel, Refresh, Reset, Zoom, New where quick entry is allowed, Select all and Deselect all for multiple selection, plus the processes defined for the Info Window.
+
+## States and variants
+
+| State | Info Window |
+| --- | --- |
+| Empty | Before the first query, the criteria and an empty list. |
+| Loading | The busy mask while the query runs. |
+| Error | A query over the Max Query Records limit stops with an error dialog (`InfoFindOverMax`). A query that runs longer than `ZK_INFO_QUERY_TIME_OUT` seconds stops with a timeout message. |
+| Read-only or processed | The list is read-only; processes decide what they change. |
+| No permission | The list shows only records the role can access. |
+| Many rows | The list pages its results: 100 rows a page by default. |
+
+<!-- TODO: verify: what the result area shows when a query finds zero rows -->
+
+### Variants
+
+- **Opened from the menu:** the user browses and can zoom to a record or run processes.
+- **Opened from a Search field:** the criteria start with the text the user typed, and OK puts the picked record into the field. See [Search field](./search-field).
+- **Multiple selection:** select all and deselect all appear, and processes run on every selected row.
+- **Related information:** tabs below the result list that show records related to the selected row, from Related Info definitions or, for Product Info, from code.
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Changes a criterion marked Query After Change | The query runs again. |
+| Presses Refresh or Enter | The query runs with the current criteria. |
+| Selects rows | Zoom and the processes become available; they stay disabled while nothing is selected. |
+| Runs a process | The process runs on the selected rows; the list refreshes afterwards. |
+| Presses OK (opened from a field) | The picked record goes into the field and the dialog closes. |
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Criteria and buttons are reachable with Tab; Enter runs the query. Moving through rows with arrow keys depends on ZK, and grid keyboard support is EE only. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+## Wording
+
+The title, criteria labels and column headers come from the Info Window definition and its translations. Name processes with a verb that says what they do to the selected rows. See [Content](./content).
+
+## Look
+
+The criteria area and the list take their look from the theme (`info-window.css.dsp`). See [Foundations](./foundations#colour-roles).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Give users the columns they need to choose: name, city, open balance.">
+    <MockDialog title="Business Partner Info" columns={['Name', 'City', 'Open Balance']} rows={[['Tree Farm Inc.', 'NJ Town', '0.00']]} width={260} />
+  </Do>
+  <Dont caption="Don't show only the name when several records look alike.">
+    <MockDialog title="Business Partner Info" columns={['Name']} rows={[['Tree Farm Inc.'], ['Tree Farm Inc.']]} width={260} />
+  </Dont>
+</DoDont>
+
+- Do set Max Query Records on Info Windows over large tables, so a query without criteria stops with a clear message.
+- Don't build a custom search form when an Info Window with processes does the job.
+
+## In the business flow
+
+Every Search field opens an Info Window: Business Partner on the Sales Order, Product on the Order Line, Invoice on the Payment. From the menu, Info Windows such as Product Info are where users check stock and prices before they enter an order.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Define criteria and columns | Query criteria and display columns | Info Window => Info Column |
+| Rows per page | Paging Size on the Info Window, or `ZK_PAGING_SIZE` (100) | Info Window, System Configurator |
+| Stop very large queries | Max Query Records | Info Window |
+| Stop slow queries | `ZK_INFO_QUERY_TIME_OUT` (seconds, 0 = no limit) | System Configurator |
+| Run actions on selected rows | Info Process | Info Window => Info Process |
+| Show related records below the list | Related Info | Info Window => Related Info |
+| Open an Info Window from a button | Info Window on the button column | Table and Column |
+
+<details>
+<summary>For developers</summary>
+
+- `InfoWindow` (`org.adempiere.webui.info`) renders an Info Window defined in the dictionary; `InfoPanel` (`org.adempiere.webui.panel`) is its base class. `IInfoFactory` replaces the Info Window for a table or a Search field.
+- The layout is a `Borderlayout`: `renderParameterPane` fills the north region, `renderContentPane` the centre and `renderFooter` the south, with the `ConfirmPanel`.
+- A form that needs a search uses an Info Window through a `WSearchEditor`, not its own query screen.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `component.Borderlayout` | [Borderlayout](https://docs.zkoss.org/zk_component_ref/borderlayout) | CE |
+| `WListbox` (results) | [Listbox](https://docs.zkoss.org/zk_component_ref/listbox) | CE; keyboard support is EE |
+| `Paging` | [Paging](https://docs.zkoss.org/zk_component_ref/paging) | CE |
+| `ConfirmPanel` | iDempiere composite of [Button](https://docs.zkoss.org/zk_component_ref/button) | CE |
+
+Canonical code shape: open an Info Window from code through the factory, as `InfoPanel.showPanel` does (the last argument `false` means it is not picking a value for a field).
+
+```java
+InfoPanel info = InfoManager.create(0, tableName, tableName + "_ID", "", false, "", false);
+info.setAttribute(Window.MODE_KEY, Window.MODE_EMBEDDED);
+AEnv.showWindow(info);
+info.setFocus(true);
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/panel/InfoPanel.java:154 (DEFAULT_PAGE_SIZE 100), 388-390 (ZK_PAGING_SIZE, Paging Size), 490-518 (ConfirmPanel buttons; OK hidden outside lookup mode; select all for multiple selection), 1196 (ZK_INFO_QUERY_TIME_OUT, default 0); info/InfoWindow.java:1946-1962 (north, center, south), 531-623 (processes in the ConfirmPanel, disabled until selection), 2935-2940 (Max Query Records, InfoFindOverMax), 182 and 376 (query after change). -->
+
+<!-- Code shape: panel/InfoPanel.java:233-240 (showPanel), factory/InfoManager.java:56 (create). -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Floorplans: list report](./floorplans#list-report)
+- [Search field](./search-field)
+- [Window and tabs](./window-and-tabs)
+- [Foundations](./foundations)

@@ -1,0 +1,88 @@
+---
+sidebar_position: 11
+sidebar_label: "Patterns"
+description: The interaction and screen patterns of the iDempiere web client and the classes behind them, so new screens reuse them.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: pattern
+  origin: idempiere
+  edition: CE
+  status: draft
+---
+# Patterns
+
+import { ComponentHero } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="A pattern is a way of doing a task that users already know from other screens. Before you design how users find, pick, act or create in a new screen, look here: if a pattern fits, use it as it is."
+  meta={[
+    ['Interaction patterns', '6'],
+    ['Screen patterns', '5'],
+    ['Rule', 'Reuse before you design'],
+  ]}
+/>
+
+:::info Draft
+
+A design-system format proposal. Which pattern to use when is a recommendation for the community to review.
+
+:::
+
+## When to use
+
+Use an interaction pattern for a step inside a screen, and a screen pattern for a whole task that has a known shape. If a task fits a pattern but the pattern lacks one thing, extend the pattern through its extension point; don't build a second version of it.
+
+## Interaction patterns
+
+| Pattern | What the user does | Where it lives | Class |
+| --- | --- | --- | --- |
+| Find and saved queries | Narrows the records of a tab with criteria, and saves the query to reuse or share it. | Find button of every window (Alt+F) | `FindWindow` |
+| Select rows, then act | Selects rows in a list, then runs a process on them. | [Info Window](./info-window) with Info Processes; generate forms | `InfoWindow`, `WGenForm` |
+| Zoom and zoom across | Opens the record behind a field, or the records that refer to the current one. | Field context menu; Zoom Across button of the toolbar | `WZoomAcross` |
+| Document action | Moves a document through its lifecycle: complete, void, close, reverse. | Document Action button of a document window | `WDocActionPanel` |
+| Quick entry | Creates a record from a field without leaving the screen, such as a new business partner. | New record and Update record in the context menu of a Search field | `WQuickEntry` |
+| Attachments and notes | Adds files, a chat thread or a note to any record. | Attachment, Chat and Post-it buttons of the toolbar | `WAttachment`, `WChat`, `WPostIt` |
+
+## Screen patterns
+
+| Pattern | Task | Class | Page |
+| --- | --- | --- | --- |
+| Create From | Create lines on one document from the lines of another, such as invoice lines from a shipment. | `WCreateFromWindow`, with `ICreateFrom` and `ICreateFromFactory` in `org.adempiere.ui` | [Create From](./pattern-create-from) |
+| Generate from selection | Select open documents, then generate the next ones: shipments from orders, invoices from shipments. | `WGenForm` | |
+| Match and allocate | Pair documents with each other: receipts with invoices, payments with invoices. | `WMatch`, `WAllocation` | [Forms](./forms) |
+| Quick Form | Edit many rows of a tab in one grid dialog. | `WQuickForm` | |
+| Wizard | Do a one-time setup in steps. | `WSetupWizard` | [Floorplans: wizard](./floorplans#wizard) |
+
+<!-- Toolbar buttons: adwindow/ADWindowToolbar.java:120-132 (btnAttachment, btnZoomAcross, btnChat, btnPostIt). Quick entry: editor/WSearchEditor.java:41, 478-493 (new and update events open WQuickEntry). -->
+
+## Do and don't
+
+- Do reuse Create From through `ICreateFromFactory` when lines come from another document; don't build a form for it.
+- Do put actions on a selection into an Info Window process before you consider a form.
+- Don't add a second way to do a pattern's task on the same screen, such as a custom "copy lines" button next to Create From.
+
+<details>
+<summary>For developers</summary>
+
+Extension points of the patterns above:
+
+| Pattern | Extend with |
+| --- | --- |
+| Find | Saved queries are records (`AD_UserQuery`); no code needed. |
+| Select rows, then act | Info Process records on the Info Window; the process reads the selection. |
+| Document action | `DocAction` on the model; custom actions through the document's model class. |
+| Create From | An `ICreateFromFactory` service that returns your `ICreateFrom` for a table. |
+| Forms | `IFormFactory`, see [Forms](./forms). |
+
+<!-- Checked against upstream 5228e70c2f: classes exist at org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/window/FindWindow.java (saved queries: SavedQueryShared, DeleteSavedQuery, :890-923), WZoomAcross.java, panel/WDocActionPanel.java, grid/WQuickEntry.java, panel/WAttachment.java, window/WChat.java, window/WPostIt.java, apps/form/WGenForm.java:85 (extends ADForm), WMatch.java:82, WAllocation.java:87, WQuickForm.java:58 (extends Window), WSetupWizard.java:82 (IFormController); org.adempiere.ui/src/org/compiere/grid/ICreateFrom.java, ICreateFromFactory.java:23; ADWindowToolbar.java:256 (Alt+F). -->
+
+</details>
+
+## Related pages
+
+- [Create From](./pattern-create-from)
+- [Floorplans](./floorplans)
+- [Forms](./forms)
+- [Info Window](./info-window)

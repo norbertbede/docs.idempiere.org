@@ -1,0 +1,193 @@
+---
+sidebar_position: 9
+sidebar_label: "Forms"
+description: Custom forms in the iDempiere web client, when a form is the right choice, the fixed regions every form is built from, and the parts it may use.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: component
+  origin: idempiere
+  classes: [ADForm, CustomForm, IFormController, IFormFactory]
+  edition: CE
+  status: draft
+---
+# Forms
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockField, MockPanel, MockDialog } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="A form is a screen drawn by code, for tasks the dictionary cannot express: matching documents, allocating payments, picking lines from another document. Because a form is code, it is where screens most easily drift from the rest of the client. This page fixes what a form is built from."
+  meta={[
+    ['Floorplan', 'Custom form'],
+    ['Defined in', 'Form window, plus code'],
+    ['Opens from', 'Menu, a button'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+/>
+
+:::info Draft
+
+A design-system format proposal. The rules on this page are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['The task spans several records or tables at once: matching, allocation.', 'Users pick records from one document to create lines on another.', 'The interaction cannot be expressed as fields on a record.']}
+  avoid={['Editing one record and its lines: a window.', 'Finding records and acting on a selection: an Info Window with processes.', 'Collecting parameters and running one action: a process.', 'Showing status at a glance: a dashboard gadget.']}
+/>
+
+Ask in this order: can a window do it? An Info Window? A process? Only when the answer is no three times, build a form.
+
+### Cases
+
+- **Pair documents:** Payment Allocation, Matching PO-Receipt-Invoice.
+- **Select, then generate:** Generate Shipments (manual), Generate Invoices (manual).
+- **Take lines from another document:** [Create From](./pattern-create-from).
+
+<!-- Cases: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/apps/form/WAllocation.java:207-232 (labels: Date, Business Partner, Payment, Invoice, Charge, Difference, Process, Refresh, Currency), WMatch.java:136-143 and 242-246 (Match From and To, Not Matched and Matched, Business Partner, Product), WInOutGen.java:61 and WInvoiceGen.java:61 (IFormController with WGenForm). TODO: verify: the menu names on a stock instance. -->
+
+## Anatomy
+
+Every form has the regions of the [custom form floorplan](./floorplans#custom-form), in this order:
+
+1. **Parameters:** label and input pairs in a `Grid`, using the field editors (`WSearchEditor`, `WTableDirEditor`, `WDateEditor`, …), at the top.
+2. **Action row:** the buttons that act on the parameters, such as Refresh.
+3. **Results:** a `WListbox` with paging, or a screen pattern such as Create From.
+4. **`ConfirmPanel`:** OK, Cancel and the form's own action buttons.
+5. **Status line:** a `StatusBarPanel` that says what happened, in a text from AD_Message.
+
+Nothing else goes on a form: no banners, no cards, no decorative headings, no colours of its own.
+
+## States and variants
+
+Every form shows each state; the result area is where most of them appear.
+
+| State | What the form shows |
+| --- | --- |
+| Empty | Recommended: before the first search, the parameters and a short text in the result area that says what to do. After a search with no results, a text that says so. |
+| Loading | The busy mask (`Clients.showBusy`) while the form queries or processes. |
+| Error | Missing parameters are named in the status line or a dialog; processing errors in the status line. |
+| Read-only or processed | Recommended: rows that cannot be changed are shown but not selectable. |
+| No permission | A role without Form Access does not see the form. Data follows the role's access. |
+| Many rows | The result list pages its rows. |
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Changes a parameter | Nothing is queried until the user presses Refresh, unless the form is built to react to that change. |
+| Presses Refresh | The results load for the parameters. |
+| Selects rows and presses OK or an action | The form processes the selection and reports the result in the status line. |
+| Closes the form | Nothing is kept unless the form saved it. |
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Field editors and `ConfirmPanel` buttons are reachable with Tab, as in windows. A form that adds its own clickable elements has to make them reachable too. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+## Wording
+
+Every text comes from AD_Message or the element names, through `Msg`. Buttons say what they do. Results say what happened and what to do next. See [Content](./content).
+
+## Look
+
+Forms use the theme's form classes (`form-label`, `form-label-heading`, `form-button`, `confirm-panel`, `status`), sized with `hflex` and `vflex`. See [Foundations](./foundations).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Use the field editors, so a Business Partner looks and works as in every window.">
+    <MockPanel title="Payment Allocation" width={260}>
+      <MockField label="Business Partner" value="Seed Farm Inc." zoomable width={240} />
+      <MockField label="Currency" value="USD" kind="list" width={240} />
+    </MockPanel>
+  </Do>
+  <Dont caption="Don't use a plain text box with its own search button and its own colours.">
+    <MockPanel title="Payment Allocation" width={260}>
+      <MockField label="Partner name" value="" kind="text" width={240} />
+    </MockPanel>
+  </Dont>
+</DoDont>
+
+<DoDont>
+  <Do caption="Search with an Info Window through a Search field.">
+    <MockDialog title="Business Partner Info" columns={['Name', 'City']} rows={[['Seed Farm Inc.', 'Small Village']]} width={240} />
+  </Do>
+  <Dont caption="Don't rebuild a search screen inside the form: it loses paging, export and security.">
+    <MockPanel title="Find partner (custom)" width={240}>
+      <MockField label="Name" value="farm" kind="text" width={220} />
+    </MockPanel>
+  </Dont>
+</DoDont>
+
+- Don't use raw `org.zkoss.zul` components where an iDempiere component exists (`Button`, `Label`, `Textbox`, `Listbox`, `Grid` and the others in `org.adempiere.webui.component`).
+- Don't set colours, fonts or pixel sizes with `setStyle`. Use theme classes and `hflex`/`vflex`.
+- Don't write texts in the code. Don't open your own `Window` as a message box: use `Dialog`.
+- Don't leave the result area blank when there is nothing to show.
+
+## In the business flow
+
+Forms carry the steps between documents: Create lines from (a shipment from an order, an invoice from a shipment), Matching PO-Receipt-Invoice, Payment Allocation, Generate Shipments (manual) and Generate Invoices (manual).
+
+<!-- Form names: AD_Form system rows of a local v14 dictionary (classes org.compiere.apps.form.VMatch, VAllocation, VInOutGen, VInvoiceGen; factory/DefaultFormFactory.java:127-162 maps them to WMatch, WAllocation, WInOutGen and WInvoiceGen by replacing the package and the V prefix). -->
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Register a form | Form record with the class name | Form |
+| Put it in the menu | Menu entry of type Form | Menu |
+| Give a role the form | Form Access | Role |
+
+<details>
+<summary>For developers</summary>
+
+- A form extends `ADForm`, or implements `IFormController` and returns a `CustomForm`. `ADForm.openForm` asks every `IFormFactory` for the class named in the Form record.
+- Register with the `@Form` annotation and a factory that extends `AnnotationBasedFormFactory` and names the packages to scan, or with your own `IFormFactory`.
+- Allowed parts: the field editors (`WEditor` subclasses), the components in `org.adempiere.webui.component` (`Grid` from `GridFactory`, `WListbox` from `ListboxFactory`, `ConfirmPanel`, `StatusBarPanel` for the status line, `Label`, `Button`, `Borderlayout`, `Panel`), `Dialog` for messages, `Clients.showBusy` for loading.
+- The layout is in the [custom form floorplan](./floorplans#custom-form), with a skeleton.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `ADForm`, `CustomForm` | [Window](https://docs.zkoss.org/zk_component_ref/window) | CE |
+| `WListbox` | [Listbox](https://docs.zkoss.org/zk_component_ref/listbox) | CE; keyboard support is EE |
+| `Grid` | [Grid](https://docs.zkoss.org/zk_component_ref/grid) | CE |
+| `ConfirmPanel` | iDempiere composite of [Button](https://docs.zkoss.org/zk_component_ref/button) | CE |
+
+Canonical code shape: the form class and the factory that finds it.
+
+```java
+@Form
+public class MyMatchForm extends ADForm {
+    @Override
+    protected void initForm() {
+        // regions 1 to 5, see the custom form floorplan
+    }
+}
+
+@Component(immediate = true, service = IFormFactory.class, property = {"service.ranking:Integer=1"})
+public class MyFormFactory extends AnnotationBasedFormFactory {
+    @Override
+    protected String[] getPackages() {
+        return new String[] {"org.example.myplugin.form"};
+    }
+}
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/panel/ADForm.java:139 (initForm), panel/StatusBarPanel.java:184 (setStatusLine(text, error)), 155-227 (openForm, Extensions.getForm), panel/IFormController.java:36 (getForm), factory/IFormFactory.java:29 (newFormInstance), factory/AnnotationBasedFormFactory.java:54 and 138 (abstract getPackages), factory/DefaultAnnotationBasedFormFactory.java:34-47 (registration and packages), org/idempiere/ui/zk/annotation/Form.java:40 (@Form). -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Floorplans: custom form](./floorplans#custom-form)
+- [Foundations](./foundations)
+- [Content](./content)
+- [Forms in plugins](/docs/basic-development/plugin-development/plugin-forms)

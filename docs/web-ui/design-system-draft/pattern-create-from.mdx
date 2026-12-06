@@ -1,0 +1,176 @@
+---
+sidebar_position: 12
+sidebar_label: "Create From"
+description: The Create From pattern of the iDempiere web client, creating document lines from the lines of another document, opened from a button on the document.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: pattern
+  origin: idempiere
+  classes: [WCreateFromWindow, ICreateFrom, ICreateFromFactory]
+  edition: CE
+  status: draft
+---
+# Create From
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockDialog } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="Create From fills a document with lines from another one: the user picks the source document, ticks the lines, and OK creates them. It is the standard way documents follow each other, so users expect it wherever lines come from an earlier document."
+  meta={[
+    ['Kind', 'Screen pattern'],
+    ['Opens from', 'Create lines from button'],
+    ['Built in for', 'Invoice, Shipment, Bank Statement, RMA, and others'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockDialog
+    title="Create lines from"
+    criteria={[['Order', '80000']]}
+    columns={['✓', 'Qty', 'Product']}
+    rows={[['✓', '10', 'Azalea Bush'], ['', '5', 'Oak Tree']]}
+    width={300}
+  />
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['Lines of a new document come from an earlier document: an invoice from an order or a shipment, a material receipt from a purchase order.', 'Users must choose which lines, and how much of each, to take over.']}
+  avoid={['All lines are always taken over: a process or the document action does it without asking.', 'Many documents at once: generate from a selection (Generate Invoices, Generate Shipments).']}
+/>
+
+## Anatomy
+
+1. **Source (top, collapsible):** usually the business partner and the source document to take lines from, as field editors. An RMA has no source to pick: it uses the shipment on its header.
+2. **Lines (centre):** the open lines of the source, with a tick column and an editable quantity.
+3. **Footer:** `ConfirmPanel` with OK and Cancel, and Select all on the left.
+4. **Status line:** a `StatusBarPanel` that shows how many lines are selected.
+
+## States and variants
+
+| State | Create From |
+| --- | --- |
+| Empty | Before a source is chosen, the line list is empty. |
+| Loading | The busy mask while the lines load. |
+| Error | A failed save shows an error dialog; nothing is created. |
+| Read-only or processed | On invoices the button is hidden once the document is processed (Display Logic `@Processed@=N`). |
+| No permission | Only source documents the role can access are listed. |
+| Many rows | Select all ticks every line; the list scrolls. |
+
+<!-- TODO: verify: the Display Logic @Processed@=N on the CreateFrom field of the Invoice windows in the seed dictionary (seen in a local v14 database), and whether other windows hide it -->
+
+### Variants
+
+The built-in variants differ in where the lines come from:
+
+| Document | Takes lines from |
+| --- | --- |
+| Invoice | An order, a receipt or shipment, or (on an AP credit memo only) an RMA |
+| Shipment or receipt | An order, a vendor invoice, or an RMA |
+| Bank statement | Payments |
+| RMA | The shipment on the RMA header; no source to pick |
+
+The default factory also handles package shipments (`M_PackageMPS`) and deposit batches (`C_DepositBatch`).
+
+**Info Window variant.** Since iDempiere 9, a **Create Lines From** button opens an Info Window with a process instead of this dialog, for material receipts, invoices, RMAs, returns and customer shipments. Prefer it for a new document type: no dialog code. See [Replace Create From form with Info Window form](/docs/new-features/v9/replace-create-from-form-with-info-window-form).
+
+<!-- Info Window variant: migration/i9/postgresql/202209011450_IDEMPIERE-5396.sql and following (AD_InfoWindow, AD_InfoProcess, CreateLinesFrom column); button column with AD_InfoWindow_ID opens it: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/adwindow/AbstractADWindowContent.java:3984-4018. Which tables carry it (C_Invoice, M_InOut, M_RMA): local v14 dictionary. -->
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Picks a source document | Its open lines load into the list. |
+| Ticks lines and changes quantities | Only ticked lines are created, with the quantities shown. |
+| Presses OK | All lines are created in one transaction and the dialog closes. If saving throws an error, nothing is created and an error dialog shows. |
+| Presses Cancel | Nothing is created. |
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | Fields and buttons are reachable with Tab. Ticking lines needs the mouse or the grid's own keys. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+## Wording
+
+The button says where lines come from: "Create lines from". Column headers are element names. See [Content](./content).
+
+## Look
+
+The dialog uses the theme like every form. See [Foundations](./foundations).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Show the open quantity, so users take over what is left.">
+    <MockDialog title="Create lines from" columns={['✓', 'Open Qty', 'Product']} rows={[['✓', '6', 'Azalea Bush']]} width={240} />
+  </Do>
+  <Dont caption="Don't take over every line without letting users choose.">
+    <MockDialog title="Copy all lines" columns={['Product']} rows={[['Azalea Bush'], ['Oak Tree']]} width={240} />
+  </Dont>
+</DoDont>
+
+- Do add a new source type through `ICreateFromFactory`, so users get the same dialog.
+- Don't add your own "copy lines" button next to Create From.
+
+## In the business flow
+
+Order to cash: the customer shipment takes its lines from the sales order, and the invoice from the shipment or the order, with Create Lines From. Many shipments at once come from Generate Shipments instead. Procure to pay: the material receipt and the vendor invoice take their lines from the purchase order the same way.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Show the button on a tab | A button column named `CreateFrom`, and a factory that answers for the table | Table and Column, plus code |
+
+<details>
+<summary>For developers</summary>
+
+- The window opens the dialog when the user clicks the `CreateFrom` button column (`AbstractADWindowContent`). `WCreateFromFactory.create(GridTab)` asks every `ICreateFromFactory` service; the first that returns an `ICreateFrom` wins. `DefaultCreateFromFactory` handles C_Invoice, M_InOut, C_BankStatement, M_RMA, M_PackageMPS and C_DepositBatch. When no factory answers, the button runs the column's process, if it has one.
+- `WCreateFromWindow` lays out the parameters (north, collapsible), the line table (centre), the `ConfirmPanel` and the `StatusBarPanel`. OK runs the save in one `Trx.run`.
+- A new source type: an `ICreateFromFactory` that returns your `ICreateFrom` for your table, with a UI class like `WCreateFromInvoiceUI`. Its `getWindow()` must return a `WCreateFromWindow`: the window casts it, and any other window fails with a `ClassCastException`.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `WCreateFromWindow` | [Window](https://docs.zkoss.org/zk_component_ref/window) | CE |
+| `WListbox` (lines) | [Listbox](https://docs.zkoss.org/zk_component_ref/listbox) | CE; keyboard support is EE |
+| `ConfirmPanel` | iDempiere composite of [Button](https://docs.zkoss.org/zk_component_ref/button) | CE |
+| `StatusBarPanel` | [Div](https://docs.zkoss.org/zk_component_ref/div) | CE |
+
+Canonical code shape:
+
+```java
+@Component(service = ICreateFromFactory.class, property = {"service.ranking:Integer=1"})
+public class MyCreateFromFactory implements ICreateFromFactory {
+    @Override
+    public ICreateFrom create(GridTab mTab) {
+        if ("MY_Document".equals(mTab.getTableName()))
+            return new MyCreateFromUI(mTab);
+        return null;   // let the next factory answer
+    }
+}
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui/src/org/compiere/grid/ICreateFromFactory.java:23-25 (create(GridTab)), ICreateFrom.java:21-43; org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/apps/form/DefaultCreateFromFactory.java:36-49 (C_Invoice, C_BankStatement, M_InOut, M_RMA, M_PackageMPS, C_DepositBatch), WCreateFromFactory.java:29-33 (Extensions.getCreateFrom), WCreateFromWindow.java:62-64 (ConfirmPanel, StatusBarPanel), 108-123 (north collapsible, center table), 125-128 (select all), 163-180 (OK: Trx.run save, Dialog.error), adwindow/AbstractADWindowContent.java:3815 (CreateFrom column), 3823 (cast to WCreateFromWindow), 3849 (else the process runs); variants: apps/form/WCreateFromInvoiceUI.java:133-140 (RMA only for AP credit memo), WCreateFromShipmentUI.java:176-179, org.adempiere.ui/src/org/compiere/grid/CreateFromShipment.java:129 (vendor invoices only), CreateFromRMA.java:65-90. Shipment flow (Create From on customer shipments only for returns, DisplayLogic @MovementType@='C+'): from a local v14 dictionary, not the seed. -->
+
+<!-- Factory lookup: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/Extensions.java:151-178 (cached per tab, then the first factory in service order that returns non-null). Variants: org.adempiere.ui/src/org/compiere/grid/CreateFromInvoice, CreateFromShipment, CreateFromStatement, CreateFromRMA. -->
+
+</details>
+
+</Footnotes>
+
+## Related pages
+
+- [Patterns](./patterns)
+- [Forms](./forms)
+- [Window and tabs](./window-and-tabs)
+- [Floorplans: custom form](./floorplans#custom-form)

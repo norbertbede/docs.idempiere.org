@@ -1,0 +1,95 @@
+---
+sidebar_position: 1
+sidebar_label: "Design system (draft)"
+description: A design-system view of the iDempiere web client, with principles, components and the back-office flows they serve.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+---
+# iDempiere web UI
+
+import { ComponentHero, Gallery, Card, MockField, MockDialog } from '@site/src/components/DesignSystem';
+
+<ComponentHero summary="The building blocks of the iDempiere web client: what each one is for, how it behaves, how to set it up, and where it shows up in daily back-office work." />
+
+## Start here
+
+<Gallery>
+  <Card title="Web UI principles" to="/docs/web-ui/design-system-draft/principles" status="Draft" preview={<span style={{ fontSize: 14 }}>How it works · Design principles</span>}>
+    How the client works, the design principles for screens built on it, and the field logic they share.
+  </Card>
+  <Card title="Foundations" to="/docs/web-ui/design-system-draft/foundations" status="Draft" preview={<span style={{ fontSize: 14 }}>Type · Colour roles · Icons · Layout · States</span>}>
+    What the default theme defines, and the states every screen must show.
+  </Card>
+  <Card title="Content" to="/docs/web-ui/design-system-draft/content" status="Draft" preview={<span style={{ fontSize: 14 }}>Voice · Labels · Messages</span>}>
+    How texts are worded and where they live, so they are translated.
+  </Card>
+  <Card title="Floorplans" to="/docs/web-ui/design-system-draft/floorplans" status="Draft" preview={<span style={{ fontSize: 14 }}>Object page · List report · Custom form</span>}>
+    The page types of the client and the fixed regions each one is built from.
+  </Card>
+</Gallery>
+
+## Containers and navigation
+
+<Gallery>
+  <Card title="Window and tabs" status="Planned" preview={<span style={{ fontSize: 14 }}>Header tab · Detail tabs · Toolbar</span>}>
+    Any window, and windows that manage records with master and detail tabs.
+  </Card>
+  <Card title="Info Window" status="Planned" preview={<MockDialog title="Product Info" columns={['Name', 'On Hand']} rows={[['Azalea Bush', '120']]} width={190} />}>
+    Pick for a field, look up with related information, select and act, open from a button.
+  </Card>
+  <Card title="Process dialog" status="Planned" preview={<span style={{ fontSize: 14 }}>Description · Parameters · Run options</span>}>
+    How every process and report with parameters asks for input and shows its result.
+  </Card>
+  <Card title="Forms" status="Planned" preview={<span style={{ fontSize: 14 }}>Parameters · Results · ConfirmPanel</span>}>
+    When a custom form is right, and the fixed regions it is built from.
+  </Card>
+  <Card title="Messages and feedback" status="Planned" preview={<span style={{ fontSize: 14 }}>Status line · Dialog · Alerts · Notices</span>}>
+    Which message to use when, from the status line and dialogs to alerts, notices and broadcasts.
+  </Card>
+</Gallery>
+
+## Patterns
+
+<Gallery>
+  <Card title="Patterns" status="Planned" preview={<span style={{ fontSize: 14 }}>Find · Zoom · Document action · Quick entry</span>}>
+    The interaction and screen patterns users already know, with the class behind each.
+  </Card>
+  <Card title="Create From" status="Planned" preview={<span style={{ fontSize: 14 }}>Source · Lines · OK</span>}>
+    Creating document lines from the lines of an earlier document.
+  </Card>
+</Gallery>
+
+## Fields
+
+<Gallery>
+  <Card title="Search" to="/docs/web-ui/design-system-draft/search-field" status="Draft" preview={<MockField label="Partner" value="Joe Block" width={200} />}>
+    Find and pick a record from a large table through an Info Window.
+  </Card>
+  <Card title="Table Direct" status="Planned" preview={<MockField label="Currency" value="USD" kind="list" width={200} />}>
+    Pick from a short list defined by the column name.
+  </Card>
+  <Card title="Table" status="Planned" preview={<MockField label="Location" value="Portland" kind="list" width={200} />}>
+    A list with its own filter, order and display text.
+  </Card>
+  <Card title="List" status="Planned" preview={<MockField label="Priority" value="High" kind="list" width={200} />}>
+    A fixed set of values with no table behind it.
+  </Card>
+  <Card title="Date" status="Planned" preview={<MockField label="Date Ordered" value="2026-11-30" kind="none" width={200} />}>
+    Dates and times, with time zones.
+  </Card>
+  <Card title="Amount and quantity" status="Planned" preview={<MockField label="Grand Total" value="1,250.00" kind="none" width={200} />}>
+    Numbers with currency and unit precision.
+  </Card>
+</Gallery>
+
+## Reference flows (planned)
+
+<Gallery>
+  <Card title="Order to cash" status="Planned" preview={<span style={{ fontSize: 14 }}>Order → Shipment → Invoice → Payment</span>}>
+    The sales documents in sequence, and the screens and patterns each step uses.
+  </Card>
+  <Card title="Procure to pay" status="Planned" preview={<span style={{ fontSize: 14 }}>PO → Receipt → Invoice → Payment</span>}>
+    The purchasing documents in sequence, and the screens and patterns each step uses.
+  </Card>
+</Gallery>

@@ -1,0 +1,505 @@
+/* Design-system building blocks for the Web UI section. */
+
+.hero {
+  margin: 0 0 2rem;
+}
+.heroSummary {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--ifm-color-emphasis-800);
+  max-width: 46rem;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--ifm-color-emphasis-200) 1px, transparent 0) 0 0 / 16px 16px,
+    var(--ifm-color-emphasis-100);
+  margin: 1rem 0;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+.metaItem {
+  border-left: 3px solid var(--ifm-color-primary);
+  padding: 0.25rem 0.75rem;
+}
+.metaItem dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ifm-color-emphasis-600);
+}
+.metaItem dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Usage */
+.usage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+@media (max-width: 720px) {
+  .usage { grid-template-columns: 1fr; }
+}
+.usageCol {
+  border-radius: 10px;
+  padding: 1rem 1.25rem 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+}
+.usageCol h4 { margin-bottom: 0.5rem; }
+.usageUse { border-top: 4px solid #2e7d32; }
+.usageAvoid { border-top: 4px solid #b26a00; }
+
+/* Do / Don't */
+.doDont {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+@media (max-width: 720px) {
+  .doDont { grid-template-columns: 1fr; }
+}
+.ddCard {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  display: flex;
+  flex-direction: column;
+}
+.ddStage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+  min-height: 140px;
+  background: var(--ifm-color-emphasis-100);
+}
+.ddCard figcaption {
+  padding: 0.75rem 1rem 1rem;
+  border-top: 4px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.95rem;
+}
+.do figcaption { border-top-color: #2e7d32; }
+.do figcaption strong { color: #2e7d32; }
+.dont figcaption { border-top-color: #c62828; }
+.dont figcaption strong { color: #c62828; }
+
+/* Anatomy */
+.anatomy { margin: 1rem 0 2rem; }
+.anatomyLegend {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+.anatomyLegend li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.anatomyLegend li div {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.92rem;
+}
+.marker {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6a1b9a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.markerAbs {
+  position: absolute;
+  box-shadow: 0 0 0 2px #fff;
+  z-index: 2;
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.vMeets { background: #e6f4ea; color: #1e6b2f; }
+.vPartly { background: #fff4e0; color: #8a5300; }
+.vGap { background: #fde8e8; color: #a61b1b; }
+.status {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: var(--ifm-color-emphasis-200);
+}
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2.5rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  overflow: hidden;
+  color: inherit;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.card:hover {
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+.cardDisabled { opacity: 0.6; }
+.cardDisabled:hover { box-shadow: none; transform: none; }
+.cardStage {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ifm-color-emphasis-100);
+  overflow: hidden;
+  padding: 0 0.75rem;
+}
+.cardBody { padding: 0.75rem 1rem 1rem; }
+.cardTitle {
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+.cardStatus {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+}
+.cardText {
+  font-size: 0.88rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-top: 0.25rem;
+}
+
+/* ---------- States, storyboard, swatches, footnotes ---------- */
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+.stateCard {
+  margin: 0;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.stateStage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.5rem 0.75rem;
+  min-height: 92px;
+  background: #f4f6f9;
+}
+.stateCard figcaption {
+  padding: 0.6rem 0.9rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+.stateCard figcaption span { color: var(--ifm-color-emphasis-700); }
+
+.storyboard {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0 1rem;
+  margin: 1rem 0 2rem;
+}
+.storyArrow {
+  align-self: center;
+  font-size: 1.6rem;
+  color: var(--ifm-color-emphasis-500);
+  flex: none;
+}
+.frame {
+  margin: 0;
+  flex: 1 0 230px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.frameStage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.25rem 0.6rem 1rem;
+  min-height: 150px;
+  background: #f4f6f9;
+}
+.frame figcaption {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 1rem 0 2rem;
+}
+.swatch { display: flex; gap: 0.75rem; align-items: center; }
+.swatch div { display: flex; flex-direction: column; font-size: 0.8rem; min-width: 0; }
+.swatch code { font-size: 0.72rem; word-break: break-all; }
+.swatchChip {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.swatchValue { font-weight: 700; }
+.swatchUse { color: var(--ifm-color-emphasis-700); }
+
+.footnotes {
+  margin: 3rem 0 1rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-800);
+}
+.footnotes table { font-size: 0.82rem; }
+.footnotesTitle {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- Mocks: iceblue_c theme values, always light ---------- */
+
+.mock {
+  --m-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --m-text: #1e293b;               /* --zk-body-text-color */
+  --m-border: #ececec;             /* --zk-input-element-border-color */
+  --m-focus-bg: #ffffcc;           /* --zk-input-element-focus-background-color */
+  --m-readonly-bg: #f0f0f0;        /* --zk-input-element-readonly-background-color */
+  --m-mandatory: red;              /* --zk-field-editor-mandatory-border-color / -label-color */
+  --m-hover-bg: #7ac8ff;           /* --zk-field-editor-action-hover-background-color */
+  --m-primary: #0093f9;            /* --zk-color-primary */
+  --m-grid-header: #e0f2ff;        /* --zk-grid-header-background-color */
+  --m-grid-border: #cfcfcf;        /* --zk-grid-row-cell-border-color */
+  --m-highlight: #ffffcc;          /* --zk-grid-highlight-background-color */
+  font-family: var(--m-font);
+  font-size: 12px;                 /* --zk-base-font-size */
+  color: var(--m-text);
+}
+.mockRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+.mockHighlight { outline: 2px dashed #6a1b9a; outline-offset: 3px; }
+.mockLabel {
+  flex: 0 0 36%;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mockLabelMandatory { color: var(--m-mandatory); }
+.mockZoomable { text-decoration: underline; cursor: pointer; }
+.mockStar { font-size: 9px; margin-left: 1px; }
+.mockControl { position: relative; flex: 1; display: flex; min-width: 0; }
+.mockInput {
+  flex: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  background: #fff;
+  border: 1px solid var(--m-border);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+.mockInputJoined { border-radius: 4px 0 0 4px; }
+.mockFocus { background: var(--m-focus-bg); }
+.mockReadOnly { background: var(--m-readonly-bg); color: rgba(0, 0, 0, 0.7); }
+.mockMandatoryBorder { border-color: var(--m-mandatory) !important; }
+.mockChevron { color: var(--m-text); display: inline-flex; margin-left: 6px; }
+.mockButton {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--m-border);
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+  color: var(--m-text);
+}
+.mockButtonHover { background: var(--m-hover-bg); color: #fff; }
+.mockList {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--m-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  z-index: 1;
+}
+.mockList span { padding: 4px 6px; }
+.mockListActive { background: var(--m-grid-header); }
+.spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #ccc;
+  border-top-color: var(--m-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.mockDialog {
+  background: #fff;
+  border: 1px solid #c5c5c5;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  max-width: 100%;
+  font-size: 11px;
+}
+.mockDialogTitle {
+  padding: 6px 10px;
+  font-weight: 700;
+  border-bottom: 1px solid #e2e8f0;
+}
+.mockCriteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  background: #f4f4f4;               /* --zk-info-window-panel-background-color */
+}
+.mockCriteria span { display: inline-flex; gap: 4px; align-items: center; }
+.mockCriteria em { font-style: normal; }
+.mockCriteria b {
+  font-weight: 400;
+  min-width: 48px;
+  padding: 1px 4px;
+  background: #fff;
+  border: 1px solid var(--m-border);
+  border-radius: 3px;
+}
+.mockTable {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.mockTable th, .mockTable td {
+  border: none;
+  border-bottom: 1px solid var(--m-grid-border);
+  padding: 3px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.mockTable th { background: var(--m-grid-header); font-weight: 600; }
+.mockTable tr { background: #fff; }
+.mockRowSel td { background: var(--m-highlight); }
+.mockDialogFoot { display: flex; justify-content: flex-end; gap: 6px; padding: 6px 10px; }
+.mockBtn {
+  padding: 2px 12px;
+  border: 1px solid #c5c5c5;
+  border-radius: 4px;
+  background: #f1f1f1;               /* --zk-button-cancel-background-color */
+}
+.mockBtnPrimary { background: var(--m-primary); color: #fff; border-color: var(--m-primary); }
+
+.mockPanel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  max-width: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.mockPanelTitle {
+  padding: 6px 10px;
+  font-weight: 700;
+  background: #f6fafe;               /* --zk-adwindow-status-background-color */
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 6px 6px 0 0;
+}
+.mockPanelBody { display: flex; flex-direction: column; gap: 6px; padding: 10px 8px; }
+
+/* Sub-tab strip of the detail pane (MockTabs).
+   Values from ZK 10.3.0.1 breeze tabbox.css.dsp (.z-tabs-content, .z-tab, .z-tab-text,
+   .z-tab-selected); iceblue_c does not override them. Mocks stay light in dark mode. */
+.mockTabs { display: flex; align-items: flex-end; border-bottom: 1px solid #cfcfcf; margin-top: 6px; padding-left: 2px; }
+.mockTab {
+  font-size: 11px;
+  line-height: 20px;
+  padding: 0 10px;
+  color: #555555;
+  border: 1px solid #cfcfcf;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(to bottom, #fefefe 0%, #eeeeee 100%);
+  white-space: nowrap;
+}
+.mockTabActive { background: #ffffff; box-shadow: 0 1px 0 #ffffff; font-weight: 700; }

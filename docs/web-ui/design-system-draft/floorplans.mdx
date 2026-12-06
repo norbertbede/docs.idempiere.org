@@ -1,0 +1,208 @@
+---
+sidebar_position: 5
+sidebar_label: "Floorplans"
+description: The page types of the iDempiere web client, what each is for, and the fixed regions every screen of that type is built from.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: floorplan
+  origin: idempiere
+  edition: CE
+  status: draft
+---
+# Floorplans
+
+import { ComponentHero } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="A floorplan is a page type. Each screen in the client is one of a few floorplans, and each floorplan has the same regions in the same order. Pick the floorplan from the task, then fill its regions. Nothing else goes on the screen."
+  meta={[
+    ['Floorplans', '8'],
+    ['First choice', 'One the dictionary draws'],
+    ['Last resort', 'Custom form'],
+  ]}
+/>
+
+:::info Draft
+
+The recipes on this page describe the screens the client builds today. "Nothing else in this region" is a recommendation for the community to review.
+
+:::
+
+## When to use
+
+Start here before you design any screen. Name the user's task, then pick the floorplan:
+
+| The user needs to | Floorplan | Built from |
+| --- | --- | --- |
+| Create, read and change one record and its lines | [Object page](#object-page) | The dictionary (window) |
+| Find records and act on a selection of them | [List report](#list-report) | The dictionary (Info Window) |
+| Work through items assigned to them | [Worklist](#worklist) | Built in |
+| See status and jump to work at a glance | [Overview](#overview) | Dashboard content |
+| Do a one-time setup in steps | [Wizard](#wizard) | Built in |
+| Run an action with parameters | [Process dialog](#process-dialog) | The dictionary (process) |
+| Read a report and drill into it | [Report viewer](#report-viewer) | The dictionary (report) |
+| Something none of the above can express | [Custom form](#custom-form) | Code |
+
+The first floorplan that fits wins. A custom form is the last choice, because it has to rebuild find, export, security, translation and keyboard support that the others get for free.
+
+There is no separate master-detail floorplan. Header and lines, such as a Sales Order and its order lines, are the header tab and detail tabs of one object page.
+
+## Object page
+
+A window: one record of a table, with its detail tabs. Sales Order, Business Partner and Product are object pages.
+
+**Recipe:**
+
+1. Toolbar: the standard window toolbar.
+2. Breadcrumb: where the user is, and the parent records.
+3. Status bar: messages about the record and the last action, under the breadcrumb.
+4. Header tab: the record, in form view or grid view (a mode of the same tab, not another page).
+5. Detail tabs: the lines and related records, in the detail pane below the header.
+
+Nothing else in these regions. A window is changed through the dictionary (fields, tabs, logic, styles), never by adding components to it.
+
+Two cases: a window for one kind of record, such as Product Category, and a window that manages records with master and detail, such as Sales Order with its order lines or Business Partner with contacts and locations.
+
+**Golden reference:** Product Category for one kind of record; Sales Order, header and Order Line tab, for master and detail. <!-- TODO: screenshot -->
+
+## List report
+
+An Info Window: criteria to find records, a result list, and actions on the selected rows. It opens from the menu or from a [Search field](./search-field).
+
+**Recipe:**
+
+1. Criteria (top, collapsible): the query criteria defined for the Info Window.
+2. Results (centre): the result grid with paging; related records below it when defined.
+3. Footer (bottom): the `ConfirmPanel`: OK only when opened from a field, Cancel, Refresh, Reset, Zoom, New where quick entry is allowed, Select all and Deselect all for multiple selection, and the Info Window's processes, which stay disabled until a row is selected.
+
+**Golden reference:** Business Partner Info, opened from the Business Partner field of a Sales Order. <!-- TODO: screenshot -->
+
+## Worklist
+
+The items waiting for the user, with an action on each. Workflow Activities is the worklist of the client; the activities gadget on the dashboard counts workflow activities, notices and requests and opens them.
+
+**Recipe:**
+
+1. List of the user's items.
+2. The selected item, with what it needs from the user.
+3. The actions for that item.
+
+**Golden reference:** Workflow Activities. <!-- TODO: screenshot -->
+
+## Overview
+
+The dashboard: gadgets in columns that show status and open work. Each gadget is a dashboard content record: a ZUL page, a report, a chart or a gadget class.
+
+**Recipe:**
+
+1. Columns of gadgets, arranged per user.
+2. Each gadget: a title, its content, and links that open a window, an Info Window or a report.
+
+A gadget shows status and opens work. It does not hold the work itself: data entry happens in the window it opens.
+
+**Golden reference:** the home dashboard of GardenAdmin. <!-- TODO: screenshot -->
+
+## Wizard
+
+A one-time task done in steps, such as configuring the master data of a new tenant.
+
+**Recipe:**
+
+1. Steps: the list of steps and where the user is.
+2. The current step: its fields or its explanation.
+3. Actions: back, next, finish.
+
+**Golden reference:** Setup Wizard. <!-- TODO: screenshot -->
+
+## Process dialog
+
+A process or report with parameters: the user fills the parameters and runs it. Most actions in the client that are not record editing are processes.
+
+**Recipe:**
+
+1. Description: what the process does, from its dictionary description.
+2. Parameters: the process parameters, as label and input pairs.
+3. Run options, where they apply: print format, report type, run as a background job and how to be notified.
+4. Actions: OK and Cancel.
+5. Result: the process log and message, or the report.
+
+**Golden reference:** a report with parameters, such as Open Items. <!-- TODO: screenshot --> <!-- TODO: verify: Open Items report name and parameters in GardenWorld -->
+
+## Report viewer
+
+The output of a report, with its toolbar: change the print format, export, print, drill down and drill across.
+
+**Recipe:**
+
+1. Toolbar: print format, export, print, find and refresh.
+2. The report.
+
+**Golden reference:** the output of the Open Items report. <!-- TODO: screenshot -->
+
+## Custom form
+
+A form is code that draws its own screen, registered as a form in the dictionary and opened from the menu. Use it only when no other floorplan can express the task. Matching and allocation are custom forms in the client. Create From is a form-like dialog opened from a button, with the same regions.
+
+**Recipe:**
+
+1. Parameters: label and input pairs in a `Grid`, using the field editors, at the top.
+2. Action row: the buttons that act on the parameters, such as Refresh.
+3. Results: a `WListbox` with paging, or a screen pattern such as Create From.
+4. `ConfirmPanel`: the standard OK and Cancel, and the form's own action buttons.
+5. Status line: what happened, in a text from AD_Message.
+
+Each region shows every state of the [states checklist](./foundations#states). Nothing else goes on the form: no banners, cards, decorative headings or colours of its own. See [Content](./content) for the texts.
+
+**Golden reference:** Matching PO-Receipt-Invoice. <!-- TODO: screenshot --> <!-- Form name: AD_Form for org.compiere.apps.form.VMatch, local v14 dictionary. -->
+
+<details>
+<summary>For developers</summary>
+
+| Floorplan | Classes |
+| --- | --- |
+| Object page | `ADWindow`, `ADWindowContent` (toolbar, breadcrumb, status bar, content), `ADTabpanel`, `StatusBar` |
+| List report | `InfoWindow` (`renderParameterPane`, `renderContentPane`, `renderFooter` into north, center and south), `InfoPanel`, `IInfoFactory` |
+| Worklist | `WWFActivity`, `DPActivities` |
+| Overview | `DashboardController`, `DashboardPanel`, `IDashboardGadgetFactory` |
+| Wizard | `WSetupWizard` |
+| Process dialog | `AbstractProcessDialog` with `ProcessDialog` and `ProcessModalDialog`, `ProcessParameterPanel`, `ProcessInfoDialog` |
+| Report viewer | `ZkReportViewer` |
+| Custom form | `ADForm`, `CustomForm`, `IFormController`, `IFormFactory`, `ConfirmPanel`, `WListbox` |
+
+The skeleton of a custom form, using the regions above:
+
+```java
+public class MyForm extends ADForm {
+    private final Grid parameters = GridFactory.newGridLayout();
+    private final WListbox results = ListboxFactory.newDataTable();
+    private final ConfirmPanel confirm = new ConfirmPanel(true);
+    private final StatusBarPanel status = new StatusBarPanel();
+
+    @Override
+    protected void initForm() {
+        Borderlayout layout = new Borderlayout();
+        appendChild(layout);
+        layout.appendNorth(parameters);   // 1 and 2: parameters and action row
+        layout.appendCenter(results);     // 3: results
+        Vlayout south = new Vlayout();
+        south.appendChild(confirm);       // 4: ConfirmPanel
+        south.appendChild(status);        // 5: status line
+        layout.appendSouth(south);
+    }
+}
+```
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/adwindow/ADWindowContent.java:90-108 (toolbar, breadCrumb, statusBar in the north div, in that order), panel/InfoPanel.java:490-518 (footer buttons), info/InfoWindow.java:1946-1962 (north criteria, center content, south footer), 531-623 (processes in the ConfirmPanel), apps/AbstractProcessDialog.java:213 (description), 288-300 (layouts, bOK, bCancel), 343-390 (head message, parameters, run as job, notification type), apps/wf/WWFActivity.java, dashboard/DPActivities.java:37 (workflow activities, notices and requests), desktop/DashboardController.java, apps/form/WSetupWizard.java, window/ZkReportViewer.java, panel/ADForm.java, panel/CustomForm.java. -->
+
+<!-- Skeleton APIs checked: org.adempiere.webui.component.Borderlayout appendNorth/appendSouth/appendCenter (Borderlayout.java:58-134), GridFactory.java:25, ListboxFactory.java:38, ConfirmPanel.java:245, ADForm.java:139 (initForm), StatusBarPanel.java:85 and 184 (as in WMatch.java:152). Not compiled. -->
+
+</details>
+
+## Related pages
+
+- [Web UI principles](./principles)
+- [Foundations](./foundations)
+- [Content](./content)
+- [Search field](./search-field)

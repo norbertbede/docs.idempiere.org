@@ -1,0 +1,232 @@
+---
+sidebar_position: 14
+sidebar_label: "File attachments"
+description: How users attach files in the iDempiere web client, the record attachment dialog, an upload button in a screen, and the drop area that works without ZK EE.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: pattern
+  origin: idempiere
+  classes: [WAttachment, AdempiereWebUI, Icon]
+  edition: CE
+  status: draft
+---
+# File attachments
+
+import { ComponentHero, Usage, DoDont, Do, Dont, Verdict, Footnotes, MockDialog } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="Users attach files in two places: to a record, through the Attachment dialog every window has, and inside a screen where the file goes with an action, such as an email or a reply. Both use an upload button. Dropping files on the dialog or panel is an addition for speed, never the only way to attach."
+  meta={[
+    ['Kind', 'Interaction pattern'],
+    ['Opens from', 'Attachment button on the window toolbar, or an Attach button in a screen'],
+    ['Built in for', 'Every window (Attachment dialog), Email dialog, Image and media dialogs'],
+    ['Since', 'All versions; this page: 14'],
+  ]}
+>
+  <MockDialog
+    title="Attachment"
+    columns={['Name', 'Size']}
+    rows={[['invoice-80000.pdf', '212 KB'], ['delivery-note.jpg', '1.4 MB']]}
+    width={300}
+  />
+</ComponentHero>
+
+:::info Draft
+
+A design-system format proposal. The Do and don't items are recommendations for the community to review.
+
+:::
+
+## When to use
+
+<Usage
+  use={['Files belong to a record: a scanned vendor invoice, a signed contract, a delivery photo. Use the Attachment dialog of the window.', 'Files go with an action in a screen: an email, a reply, a note. Put an Attach button next to the text the user writes.']}
+  avoid={['Importing data from a file: use Import File Loader or the Import CSV action of the window.', 'An image shown in a field (a product picture): use the Image field and its dialog.', 'A second, own attachment screen for records that already have the Attachment dialog.']}
+/>
+
+## Anatomy
+
+1. **Attach button:** the upload button, with the theme's attachment or import icon and a text label or tooltip. It opens the browser's file picker; several files can be chosen at once.
+2. **Limits line (recommended):** what is accepted, for example "PDF or image, up to 10 MB". The size comes from the System Configurator key `ZK_MAX_UPLOAD_SIZE`, never from a number in code.
+3. **File list:** one row per file with a type icon, the name in full, the size, and the actions Preview, Download and Delete.
+4. **Preview (Attachment dialog):** the selected file shown beside the list, when the browser can show it.
+5. **Drop area:** the dialog or panel takes files dropped on it and shows a dashed border while the user drags. See [Drop zone](#drop-zone).
+
+## States and variants
+
+| State | What the user sees |
+| --- | --- |
+| Empty | The Attach button and the limits line. In a screen, "No attachments" in the list area. |
+| Uploading | ZK's upload progress; the rest of the screen stays usable. |
+| Attached | Each file in the list, the newest selected. |
+| Error | The file is not attached and a message says which file, why, and what to do. |
+| Read-only or processed | The Attachment dialog hides Load, Delete and Delete all; files can still be opened and saved. |
+| No permission | The window's Attachment button is disabled; the attachment data is not shown. |
+| Many files | The list scrolls; Save all as zip downloads them together. |
+
+<!-- TODO: verify: "No permission" row: how the toolbar Attachment button behaves for a role without access to the record (AbstractADWindowContent / ADWindowToolbar), and the exact ZK message when a file exceeds maxsize. -->
+
+### Variants
+
+| Variant | Where | Upload |
+| --- | --- | --- |
+| Attachment dialog | Every window, toolbar Attachment button | Several files at once (`multiple=true`); the whole dialog is a drop area |
+| Attach button in a dialog | Email dialog, Feedback/Request window | One file per click |
+| Single file with preview | Media dialog, Image dialog | One file; replaces the current one |
+
+## Drop zone
+
+Dragging a file from the desktop or a mail client is faster than browsing for it, so a drop zone helps in screens where users attach often. The Attachment dialog already has one: the whole dialog takes dropped files.
+
+| | iDempiere drop area (CE) | ZK EE `Dropupload` |
+| --- | --- | --- |
+| Availability | In every iDempiere client: a widget override in core `input.js` that any component can turn on | Only with a ZK EE licence (`org.zkoss.zkmax.zul`); not in the CE jar, fails at runtime without it |
+| How it works | Dropped files are handed to the screen's own upload button, which uploads them as if chosen in the file picker | Its own component, with its own `onUpload` |
+| Drop target | The component that has the override, for example the whole dialog or a thread pane | `anchor` on a panel, `detection="browser"` |
+| Drag-over look | The theme class `attachment-drag-entered` (a dashed border, `--zk-attachment-drag-border-color`) | Its own content and styling |
+| Limits | The upload button's: `multiple` and `maxsize` from `getUploadSetting()` | `accept`, `maxsize`, `maxFileCount` |
+| Files on the server | `onUpload` of the upload button (`UploadEvent.getMedias()`) | `onUpload` of the `Dropupload` |
+
+Use the iDempiere drop area. It needs no licence and no new code, and it keeps the upload button, so the keyboard path and the limits are the same for both ways of attaching.
+
+- **The upload button must be there.** The drop area has nothing to hand files to without it. Where the button is removed (a read-only record), do not turn the drop area on, as `WAttachment` does.
+- **Tell users they can drop.** The dashed border appears only while dragging; the limits line or the empty state can say "Drop files here or choose files".
+- **Check on the server.** Neither the drop area nor the file picker filters types; check type and size in `onUpload`.
+
+With ZK EE, two points need care if `Dropupload` is used instead:
+
+- **One file over `maxsize` cancels the whole drop.** To keep the good files, set a generous `maxsize` and check each file's size in `onUpload`, then report the ones that are too big.
+- **`accept` is checked only in the browser.** Check the type on the server too.
+
+<!-- iDempiere drop area: org.adempiere.ui.zk/WEB-INF/src/web/js/org/idempiere/commons/input.js:50-100 (zk.Widget bind_ override: _id_isFileDragDropArea, drop hands dataTransfer.files to the input of the widget _id_uploadButtonId and fires change; class attachment-drag-entered), panel/WAttachment.java:255-266 (overrides set only when not read-only), org.idempiere.zk.iceblue_c.theme/.../theme.css.dsp:296-298 (dashed border). Dropupload: docs.zkoss.org zk_component_ref/dropupload (EE edition mark; anchor, detection, accept since 10.0.0, maxsize cancels the whole upload, maxFileCount since 8.5.2). Not in zul-10.3.0.1.jar (checked). -->
+
+## Behaviour
+
+| When the user | What happens |
+| --- | --- |
+| Clicks Attach | The browser's file picker opens. |
+| Chooses or drops files | Each file uploads; the list shows it when done. |
+| Uploads a file over the size limit | The file is not attached and a message names the limit. |
+| Deletes a file | A confirmation asks first, for one file and for Delete all. |
+| Selects a file in the Attachment dialog | The preview shows it, when the browser can display the type. |
+| Opens the dialog on a read-only record | Load and Delete are not offered; files can be viewed and saved. |
+
+## Keyboard and accessibility
+
+| | Verdict | What the user gets |
+| --- | --- | --- |
+| [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | <Verdict v="Partly" /> | The Attach button is reachable with Tab and opens the file picker. Dropping a file needs a mouse. |
+| [Dragging movements (WCAG 2.5.7)](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) | <Verdict v="Partly" /> | Met while the upload button stays next to the drop zone; failed by a screen with a drop zone only. |
+| [Use of colour (WCAG 1.4.1)](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) | <Verdict v="Partly" /> | The drag-over border is dashed, so it does not rely on colour alone; say in text that files can be dropped. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) | <Verdict v="Gap" /> | No ARIA roles. ZK's accessibility module is commercial only. |
+
+## Wording
+
+- The button says what it does: "Attach file" or the window's Attachment tooltip, from `AD_Message`.
+- The limits line names types and size in the user's terms: "PDF or image, up to 10 MB", not MIME types.
+- An error names the file, the reason and the fix: "invoice.tif is 14 MB; the limit is 10 MB."
+- See [Content](./content) and [Messages and feedback](./messages).
+
+## Look
+
+Icons come from the theme, by name: the attachment, import, export, file, zip and delete icons. Never an emoji or a symbol for a file. See [Foundations](./foundations).
+
+## Do and don't
+
+<DoDont>
+  <Do caption="Keep the Attach button beside the drop zone, and say the limits.">
+    <MockDialog title="Reply" criteria={[['Attach file', 'PDF or image, up to 10 MB']]} columns={['Name', 'Size']} rows={[['photo.jpg', '1.4 MB']]} width={240} />
+  </Do>
+  <Dont caption="Don't make dropping the only way to attach, or hide the limits until a file fails.">
+    <MockDialog title="Reply" criteria={[['', 'Drop files here']]} columns={['Name']} rows={[]} width={240} />
+  </Dont>
+</DoDont>
+
+- Do keep the good files when one file of several fails, and say which one failed.
+- Do read the size limit from `ZK_MAX_UPLOAD_SIZE`, so each tenant can set it.
+- Do keep a file with the same name as an existing one under a unique name, or ask; never replace it silently.
+- Do offer HTML, SVG and XML files as downloads only, never shown inline: they can carry scripts.
+- Don't build an own attachment screen for records: open the Attachment dialog.
+- Don't use `Dropupload` without a ZK EE licence; the iDempiere drop area does the same in CE.
+- Don't write a second drop handler: turn on the iDempiere drop area.
+
+## In the business flow
+
+Procure to pay: the scanned vendor invoice is attached to the AP invoice when it is entered, so approvers see it. Order to cash: a signed delivery note is attached to the customer shipment; an email sent from a document carries its print and any extra file through the Email dialog's Attach button.
+
+<Footnotes>
+
+| To | Set | Where |
+| --- | --- | --- |
+| Limit the size of one uploaded file | `ZK_MAX_UPLOAD_SIZE` (kilobytes, per tenant; 0 means ZK's default) | System Configurator |
+
+<!-- TODO: verify: ZK_MAX_UPLOAD_SIZE unit (ZK maxsize is in KB) and ZK's default when the key is 0 or missing (zk.xml max-upload-size, ZK default 5120 KB). -->
+
+<details>
+<summary>For developers</summary>
+
+- `AdempiereWebUI.getUploadSetting()` returns `true,native`, plus `,maxsize=<n>` when `ZK_MAX_UPLOAD_SIZE` is set for the tenant. Pass it to `Button.setUpload`; prefix `multiple=true,` for several files, as `WAttachment` does.
+- Drop area: on the target component, `setWidgetOverride("_id_uploadButtonId", "'" + uploadButton.getUuid() + "'")` and `setWidgetOverride("_id_isFileDragDropArea", "true")`. Dropped files then arrive as an `onUpload` of that button.
+- Listen for `Events.ON_UPLOAD`; the event is an `UploadEvent` and `getMedias()` gives the files.
+- `WAttachment` hides Load, Delete and Delete all when `MAttachment.isReadOnly(false)` is true, and asks `AttachmentDelete?` / `AttachmentDeleteEntry?` before deleting.
+- Icons: with `ThemeManager.isUseFontIconForImage()`, `setIconSclass(Icon.getIconSclass(Icon.ATTACHMENT))`; otherwise `setImage(ThemeManager.getThemeResource("images/Attachment24.png"))`.
+
+| iDempiere class | ZK component | Edition |
+| --- | --- | --- |
+| `WAttachment` | [Window](https://docs.zkoss.org/zk_component_ref/window) | CE |
+| Upload button | [Button](https://docs.zkoss.org/zk_component_ref/button#file-upload) with `upload` | CE |
+| Preview | [Iframe](https://docs.zkoss.org/zk_component_ref/iframe) | CE |
+| Drop area | Widget override in `input.js` on any component | CE |
+| Drop zone (alternative) | [Dropupload](https://docs.zkoss.org/zk_component_ref/dropupload) | EE |
+
+Canonical code shape:
+
+```java title="src/org/example/myplugin/form/MyReplyPanel.java"
+package org.example.myplugin.form;
+
+import org.adempiere.webui.AdempiereWebUI;
+import org.adempiere.webui.component.Button;
+import org.adempiere.webui.theme.ThemeManager;
+import org.adempiere.webui.util.Icon;
+import org.compiere.util.Env;
+import org.compiere.util.Msg;
+import org.zkoss.util.media.Media;
+import org.zkoss.zk.ui.event.Events;
+import org.zkoss.zk.ui.event.UploadEvent;
+import org.zkoss.zul.Div;
+
+public class MyReplyPanel extends Div {
+    private final Button bAttach = new Button();
+
+    public MyReplyPanel() {
+        if (ThemeManager.isUseFontIconForImage())
+            bAttach.setIconSclass(Icon.getIconSclass(Icon.ATTACHMENT));
+        else
+            bAttach.setImage(ThemeManager.getThemeResource("images/Attachment24.png"));
+        bAttach.setTooltiptext(Msg.getMsg(Env.getCtx(), "Attachment"));
+        bAttach.setUpload("multiple=true," + AdempiereWebUI.getUploadSetting());
+        bAttach.addEventListener(Events.ON_UPLOAD, e -> {
+            for (Media media : ((UploadEvent) e).getMedias())
+                addFile(media);   // check type and size here, report each failure
+        });
+        appendChild(bAttach);
+        // the whole panel takes dropped files and hands them to bAttach
+        setWidgetOverride("_id_uploadButtonId", "'" + bAttach.getUuid() + "'");
+        setWidgetOverride("_id_isFileDragDropArea", "true");
+    }
+
+    private void addFile(Media media) {
+        // add to the list; save with MAttachment when the action is confirmed
+    }
+}
+```
+
+<!-- Checked against upstream dab11212e6: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/AdempiereWebUI.java:835-842 (getUploadSetting), panel/WAttachment.java:255-259 (read-only hides Load, Delete, Delete all), 339-370 (icons), 361-362 (multiple upload, ON_UPLOAD), 685-689 (UploadEvent.getMedias), 890 and 921 (delete confirmations), util/Icon.java:21-56 (ATTACHMENT, DELETE, EXPORT, FILE, FILE_IMPORT, FILE_ZIP, FIND, IMPORT); org.adempiere.base/src/org/compiere/model/MSysConfig.java:292 (ZK_MAX_UPLOAD_SIZE); window/WEMailDialog.java and apps/FeedbackRequestWindow.java (single-file Attach), window/WMediaDialog.java and WImageDialog.java (single file). -->
+
+<!-- TODO: verify: the Msg key "Attachment" in the sample resolves to a translated text (AD_Message or AD_Element). -->
+
+</details>
+
+</Footnotes>

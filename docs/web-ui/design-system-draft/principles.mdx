@@ -1,0 +1,194 @@
+---
+sidebar_position: 2
+sidebar_label: "Web UI principles"
+description: How the iDempiere web client works, the design principles for screens built on it, and how fields share their logic.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: principles
+  origin: idempiere
+  edition: CE
+  status: draft
+---
+# Web UI principles
+
+import { ComponentHero } from '@site/src/components/DesignSystem';
+
+<ComponentHero summary="The iDempiere web client is built for back-office work: many records, repeated tasks, documents that move through a flow. This page explains how the client works, the design principles that follow from it, and the field logic every screen shares." />
+
+:::info Draft
+
+This page is a format proposal for the Web UI section. The design principles are recommendations for the community to review.
+
+:::
+
+## How the client works
+
+These are facts about the client. They explain why it looks and behaves the way it does.
+
+### The dictionary draws the screen
+
+Windows, tabs and fields are records in the Application Dictionary. The client renders them when the user opens the window. There is no screen code per window.
+
+**For you:** most UI changes are configuration. Field order, labels, logic and lists change in the Window, Tab & Field window, without a release.
+
+### Every window works the same way
+
+A window has a header tab and detail tabs below it. Every window has the same toolbar, find, grid and form view, and the same record navigation. Business Partner, Sales Order and Payment all work this way.
+
+**For you:** users learn the pattern once. Keep to it. A window that behaves differently costs more training than it saves.
+
+### Documents move through a lifecycle
+
+Orders, shipments, invoices and payments are documents. The Document Action button moves them from Drafted to Completed and on. Once a document is processed, its fields become read-only.
+
+**For you:** design for the draft state. Put what users must check before completing at the top of the header.
+
+### Find, then pick
+
+Large tables are not loaded into lists. Users type in a [Search field](./search-field) or open an Info Window, filter, and pick.
+
+**For you:** use Search for tables that grow, and give each Info Window the columns users need to choose.
+
+### What is entered shapes what comes next
+
+Display, read-only and mandatory logic, default values and validation rules read the values already on the record as context variables, such as `@C_BPartner_ID@`.
+
+**For you:** order fields so the deciding field comes first. On Sales Order, the Business Partner comes before the Partner Location, which only lists that partner's ship-to addresses.
+
+### Security filters every list
+
+Every list and search respects the role's tenant, organization and data access. The Organization field on Sales Order, for example, uses the rule `AD_Org Trx Security validation`, which hides `*` and summary organizations.
+
+**For you:** don't build access control into validation rules. Set it on the role, and the lists follow.
+
+### Keyboard first
+
+Back-office users enter a lot of data. The window toolbar has Alt shortcuts for its main actions, for example Alt+N for a new record, Alt+S to save and Alt+F to find. Enter in an empty Search field opens its Info Window.
+
+**For you:** keep the tab order of a window close to the order of work.
+
+### Extend, don't modify
+
+Every part of the client comes from a factory that a plugin can replace: editors, Info Windows, quick entry, tab panels, forms. The plugin with the highest `service.ranking` wins.
+
+**For you:** ask for a plugin, not a core change. It survives upgrades.
+
+## Design principles
+
+These principles decide what to do when two good things conflict. They apply to everything built on the client: window setups, Info Windows, processes and custom forms.
+
+### Density over whitespace
+
+Back-office users compare and enter many records in one sitting. Show more rows and fields at once rather than more space around them, as long as labels stay readable.
+
+**For you:** use the theme's spacing as it is. Don't add margins, padding or large headings to make a screen look lighter.
+
+### The dictionary before code
+
+A window, an Info Window or a process defined in the dictionary gets find, export, security, translation and keyboard support for free. A custom form has to rebuild each of them.
+
+**For you:** build a custom form only when the task cannot be expressed as a window, an Info Window or a process. See [Floorplans](./floorplans).
+
+### Inline feedback before a dialog
+
+A dialog stops the user's work. A message next to the field or in the status line does not.
+
+**For you:** use a dialog only when the user must decide something. Report results and problems where the user is working.
+
+### Every state is designed
+
+A screen is not finished when it shows data. It also has to show what happens when there is no data, when it is loading, when something fails, when the record is processed or read-only, when the role has no access, and when there are thousands of rows.
+
+**For you:** check every screen against the [states checklist](./foundations#states) before you call it done.
+
+### Fewer server round trips
+
+The client runs on the server. Every event a component listens to, such as a click, a change or a key press, is a request to the server. A screen that reacts to every keystroke feels slow on a busy server.
+
+**For you:** react when a value is changed, not while it is typed. Page large lists instead of loading them whole.
+
+### Content follows the role
+
+Roles decide which windows, records and fields a user sees. The same screen serves a clerk and a manager with different data.
+
+**For you:** set up roles and their access first, then design the screen for what each role sees. Don't hide fields with display logic to stand in for access rules.
+
+### Don't decorate
+
+The look comes from the theme. Banners, decorative cards, emoji, icons that are not in the theme, and colours outside the theme make one screen differ from all others, and users read the difference as meaning.
+
+**For you:** if a screen needs emphasis, use the theme's existing styles, such as [field styles](/docs/new-features/v4.1/styles-on-fields).
+
+## How fields work
+
+Every field in the client shares the same logic, so the field pages only describe what is special.
+
+A field starts in the Application Dictionary. The column (`AD_Column`) defines the data, its reference, default value, logic, validation rule and callout. The field (`AD_Field`) places the column on a tab and can override most of those settings. At runtime the client builds one editor per field.
+
+| Logic | What it does |
+| --- | --- |
+| Display Logic | Shows the field when the expression is true. A field with Displayed unchecked never shows. |
+| Read Only Logic | Makes the field read-only when the expression is true. |
+| Mandatory Logic | Makes the field mandatory when the expression is true. A mandatory field that is hidden is not mandatory. |
+| Default Logic | Gives the value of a new record. |
+
+Logic expressions use context variables written as `@ColumnName@`, combined with `&`, `|` and brackets. An expression that starts with `@SQL=` runs a query instead. See [Implement notation @SQL for display logic](/docs/new-features/v7.1/implement-notation-sql-for-display-logic).
+
+A field is also read-only when the tab or the field is read-only, the role cannot update the record or column, the record is processed or inactive, or the column is not updatable and the record is not new. A field marked Always Updatable stays editable even on a processed record.
+
+When a value changes, fields whose logic or validation rule uses it are evaluated again, lists are reloaded, and then the callouts run. The record is checked for empty mandatory fields when it is saved.
+
+| Context | How the field differs |
+| --- | --- |
+| Form view | One editor per field. All logic, callouts and dependencies apply. |
+| Grid view | Cells show display text. Editors appear in the current row only when it is edited. Uses Displayed in Grid instead of Displayed. |
+| Process parameter | Built from the process parameters. Dependencies are refreshed, but column callouts do not run. Mandatory parameters are checked when the process starts. |
+| Info Window criteria | Built from the Info Window's query criteria. A change can start the query (Query After Change). |
+| Mobile | The field context menu opens on a label click. The grid is not editable unless `ZK_GRID_MOBILE_EDITABLE` is `Y`. |
+
+<details>
+<summary>For developers</summary>
+
+- The view `AD_Field_v` merges field and column: field first, then column. The callout always comes from the column.
+- At runtime a `GridFieldVO` holds the merged values, a `GridField` adds the current value and the logic, and a `GridTab` holds the fields of one tab.
+- `WebEditorFactory.getEditor()` builds the editor, a subclass of `WEditor`. It asks every `IEditorFactory` service, highest `service.ranking` first; the core `DefaultEditorFactory` has no ranking and maps each display type to an editor. `IDisplayTypeFactory` adds new display types.
+- Callouts run in this order: the classes in `AD_Column.Callout` (separated by `;`, `@script:` for a script rule), then every `IColumnCallout` registered for the table and column. The first non-empty return value stops the chain and shows an error dialog. Callouts do not run on a processed record unless the field is Always Updatable.
+- Value lifecycle: the editor fires a `ValueChangeEvent`; `GridTabDataBinder` writes it to the `GridTable`; `GridTab.processFieldChange()` refreshes dependent fields and runs the callouts; `ADTabpanel.dynamicDisplay()` evaluates the field logic again; the save checks mandatory fields, then the model class (`PO`) saves and runs model validators and event handlers. `ZK_AUTO_SAVE_CHANGES` = `Y` saves without the Save button.
+- Default values in a window are tried in this order: special cases (parent link, `IsActive`, tenant and organization), a `@SQL=` default, the Default Logic, the user preference, the system preference, the data type default. Parameters use the order in `ZK_SEQ_DEFAULT_VALUE_PANEL`.
+
+| Interface or class | Use it to |
+| --- | --- |
+| `IEditorFactory` | Return your own `WEditor` for a field. Register it with a `service.ranking` above 0; return `null` for fields you do not handle. |
+| `WEditor` | Base class of all editors. Call `fireValueChange()` when the user changes the value. |
+| `IDisplayTypeFactory` | Add a new display type. |
+| `IColumnCallout` | React to a field change in a window from a plugin. |
+
+See [IEditorFactory and IDisplayTypeFactory](/docs/basic-development/plugin-development/plugin-editor-factory) and [Callouts](/docs/basic-development/plugin-development/plugin-callouts).
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/adwindow/ADWindowToolbar.java:240-264 (Alt shortcuts), org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/editor/WSearchEditor.java:402-418 (Enter in an empty Search field opens the Info Window, except in Quick Form). Field logic facts carried over from the pilot page "How fields work" (2026-11-30), checked then. -->
+
+</details>
+
+## The design system at a glance
+
+Each level uses only the levels below it.
+
+| Level | What it holds | Example |
+| --- | --- | --- |
+| Principles | This page | Inline feedback before a dialog |
+| [Floorplans](./floorplans) | The page types and their fixed regions | Object page (a window), list report (an Info Window) |
+| Blocks and interaction patterns | Repeatable parts of a screen, and repeatable ways of working across screens | Create From; select rows, then run a process |
+| Components | Fields and containers | [Search field](./search-field), Window and tabs |
+| [Foundations](./foundations) and [Content](./content) | Colour, type, spacing, icons, layout, wording | The theme's colour roles; texts from AD_Message |
+
+## Where it stands
+
+The client runs on ZK Community Edition 10.3. Keyboard and screen-reader support beyond ZK's defaults, and several advanced components, are in ZK's commercial editions. See [ZK components and editions](../zk-components-and-editions).
+
+## Related pages
+
+- [Implement notation @SQL for display logic](/docs/new-features/v7.1/implement-notation-sql-for-display-logic)
+- [Styles on fields](/docs/new-features/v4.1/styles-on-fields)
+- [System Configurator](/docs/basic-development/system-configurator)

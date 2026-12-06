@@ -1,0 +1,9 @@
+{
+  "label": "Web UI framework",
+  "position": 65,
+  "link": {
+    "type": "generated-index",
+    "slug": "/web-ui",
+    "description": "How the iDempiere web client works: each field type and navigation component, how it behaves, how to configure it and how to extend it."
+  }
+}

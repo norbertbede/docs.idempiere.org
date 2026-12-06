@@ -1,0 +1,104 @@
+---
+sidebar_position: 4
+sidebar_label: "Content"
+description: How texts in the iDempiere web client are written and where they live, voice, labels and buttons, messages, and numbers and dates in the user's language.
+tags: [functional, development]
+applies_to: ">=14"
+last_reviewed: 2026-12-06
+design_system:
+  kind: foundation
+  origin: idempiere
+  edition: CE
+  status: draft
+---
+# Content
+
+import { ComponentHero, DoDont, Do, Dont } from '@site/src/components/DesignSystem';
+
+<ComponentHero
+  summary="Every text a user reads comes from the Application Dictionary, in the user's language. This page says how to word labels, buttons and messages, and where to put them so they are translated."
+  meta={[
+    ['Field texts', 'Elements (AD_Element)'],
+    ['Code texts', 'Messages (AD_Message)'],
+    ['Language', 'The user’s login language'],
+  ]}
+/>
+
+:::info Draft
+
+The wording rules on this page are recommendations for the community to review.
+
+:::
+
+## When to use
+
+Read this page whenever a screen shows text that the dictionary does not already supply: a custom form, a dialog, a process result, a gadget. Field labels in windows come from the dictionary and need no extra work.
+
+## Voice
+
+Back-office users read the same screens many times a day. Texts are short, plain and the same everywhere.
+
+- Say what the user can do or what happened, in as few words as possible.
+- Use the names of things as the dictionary has them: Business Partner, Sales Order, Document Status.
+- No exclamation marks, no jokes, no marketing words. The [words to avoid](/docs/documentation-standards#words-to-avoid) of the documentation apply to the UI too.
+- Address the user only when an action is needed: "Select a business partner first."
+
+## Where texts live
+
+| Text | Lives in | Read with |
+| --- | --- | --- |
+| A field label or column header | The element of the column (AD_Element) and its translations | The window does it. In code: `Msg.getElement(ctx, columnName)` |
+| A button, title or message in code | A message (AD_Message), with a text and an optional tip | `Msg.getMsg(ctx, value)`; `Msg.getMsg(ctx, value, args)` for values in the text |
+| A text that mixes both | `@ColumnName@` and message keys in one string | `Msg.parseTranslation(ctx, text)` |
+| A label with a keyboard mnemonic (`&`) | A message or element | `Util.cleanAmp(text)` removes the `&` for display |
+
+**Rule:** no user-visible text is written in the code. A new text is a new message, so it can be translated.
+
+## Labels and buttons
+
+- A field label is the element name. Don't rename a field on one screen only.
+- A button says what it does, with a verb: "Create lines", "Generate invoices". Not "OK" for an action that changes data.
+- The actions at the bottom of a form or dialog come from `ConfirmPanel`, which has standard buttons such as OK, Cancel, Refresh, Reset, Zoom, Process, Print, Export, Help, Delete and New. Use them instead of making your own, so they look, sit and translate the same everywhere.
+
+## Messages
+
+A message tells the user three things, in this order:
+
+1. What happened: "The invoice was not created."
+2. Why, if the user can act on it: "The business partner has no invoice location."
+3. What to do: "Add an invoice location to the business partner."
+
+Where a message appears depends on what the user must do. Results and small problems go where the user is working: next to the field or in the status line. A dialog is for a decision the user must take before going on.
+
+<DoDont>
+  <Do caption="Say what to do next.">
+    The business partner has no invoice location. Add one on the Location tab.
+  </Do>
+  <Dont caption="Don't show a code or blame the user.">
+    Error 4711: invalid input!
+  </Dont>
+</DoDont>
+
+## Numbers and dates
+
+Numbers, amounts and dates are shown in the format of the user's language: decimal and grouping separators, date order. Amounts use the precision of their currency.
+
+**Rule:** never format a number or a date by hand in a screen. Use the formatter of the display type, so it follows the user's language.
+
+<details>
+<summary>For developers</summary>
+
+- `Msg.getMsg(ctx, value)` returns the message text followed by its tip, when it has one; `Msg.getMsg(ctx, value, true)` returns the text only, `Msg.getMsg(ctx, value, false)` the tip only. A missing message returns the key itself, which shows up on screen: add the message in the same migration as the code that uses it.
+- `Msg.getElement(ctx, columnName)` returns the element name; `Msg.translate(ctx, text)` translates a column name or a message key.
+- `DisplayType.getNumberFormat(displayType, language)` and `DisplayType.getDateFormat(displayType, language)` return the formatter for a display type and language.
+- `ConfirmPanel` action names are the constants `ConfirmPanel.A_OK`, `A_CANCEL`, `A_REFRESH`, `A_RESET`, `A_CUSTOMIZE`, `A_HISTORY`, `A_ZOOM`, `A_PROCESS`, `A_PRINT`, `A_EXPORT`, `A_HELP`, `A_DELETE`, `A_PATTRIBUTE`, `A_NEW`.
+
+<!-- Checked against upstream 5228e70c2f: org.adempiere.base/src/org/compiere/util/Msg.java:326-343 (a missing message returns its key), 352, 432, 457 (getMsg), 646 (getElement), 744 (translate), 775 (parseTranslation); org.adempiere.base/src/org/compiere/util/Util.java:593 (cleanAmp); org.adempiere.base/src/org/compiere/util/DisplayType.java:764, 814 (formatters); org.adempiere.ui.zk/WEB-INF/src/org/adempiere/webui/component/ConfirmPanel.java:52-79 (actions). -->
+
+</details>
+
+## Related pages
+
+- [Web UI principles](./principles)
+- [Foundations](./foundations)
+- [Documentation standards](/docs/documentation-standards)

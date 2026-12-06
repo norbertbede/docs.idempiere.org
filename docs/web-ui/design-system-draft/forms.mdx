@@ -161,7 +161,12 @@ Forms carry the steps between documents: Create lines from (a shipment from an o
 
 Canonical code shape: the form class and the factory that finds it.
 
-```java
+```java title="src/org/example/myplugin/form/MyMatchForm.java"
+package org.example.myplugin.form;
+
+import org.adempiere.webui.panel.ADForm;
+import org.idempiere.ui.zk.annotation.Form;
+
 @Form
 public class MyMatchForm extends ADForm {
     @Override
@@ -169,6 +174,14 @@ public class MyMatchForm extends ADForm {
         // regions 1 to 5, see the custom form floorplan
     }
 }
+```
+
+```java title="src/org/example/myplugin/factory/MyFormFactory.java"
+package org.example.myplugin.factory;
+
+import org.adempiere.webui.factory.AnnotationBasedFormFactory;
+import org.adempiere.webui.factory.IFormFactory;
+import org.osgi.service.component.annotations.Component;
 
 @Component(immediate = true, service = IFormFactory.class, property = {"service.ranking:Integer=1"})
 public class MyFormFactory extends AnnotationBasedFormFactory {

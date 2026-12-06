@@ -189,7 +189,14 @@ Order to cash runs through four object pages: Sales Order, Shipment (Customer), 
 
 Canonical code shape of a window validator:
 
-```java
+```java title="src/org/example/myplugin/validator/MyWindowValidator.java"
+package org.example.myplugin.validator;
+
+import org.adempiere.util.Callback;
+import org.adempiere.webui.adwindow.validator.WindowValidator;
+import org.adempiere.webui.adwindow.validator.WindowValidatorEvent;
+import org.osgi.service.component.annotations.Component;
+
 @Component(service = WindowValidator.class, property = {"AD_Window_UU=<uuid>", "events=beforeSave"})
 public class MyWindowValidator implements WindowValidator {
     @Override

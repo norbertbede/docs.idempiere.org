@@ -173,7 +173,19 @@ Each region shows every state of the [states checklist](./foundations#states). N
 
 The skeleton of a custom form, using the regions above:
 
-```java
+```java title="src/org/example/myplugin/form/MyForm.java"
+package org.example.myplugin.form;
+
+import org.adempiere.webui.component.Borderlayout;
+import org.adempiere.webui.component.ConfirmPanel;
+import org.adempiere.webui.component.Grid;
+import org.adempiere.webui.component.GridFactory;
+import org.adempiere.webui.component.ListboxFactory;
+import org.adempiere.webui.component.WListbox;
+import org.adempiere.webui.panel.ADForm;
+import org.adempiere.webui.panel.StatusBarPanel;
+import org.zkoss.zul.Vlayout;
+
 public class MyForm extends ADForm {
     private final Grid parameters = GridFactory.newGridLayout();
     private final WListbox results = ListboxFactory.newDataTable();

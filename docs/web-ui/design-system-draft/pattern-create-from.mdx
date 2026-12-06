@@ -148,7 +148,14 @@ Order to cash: the customer shipment takes its lines from the sales order, and t
 
 Canonical code shape:
 
-```java
+```java title="src/org/example/myplugin/factory/MyCreateFromFactory.java"
+package org.example.myplugin.factory;
+
+import org.compiere.grid.ICreateFrom;
+import org.compiere.grid.ICreateFromFactory;
+import org.compiere.model.GridTab;
+import org.osgi.service.component.annotations.Component;
+
 @Component(service = ICreateFromFactory.class, property = {"service.ranking:Integer=1"})
 public class MyCreateFromFactory implements ICreateFromFactory {
     @Override

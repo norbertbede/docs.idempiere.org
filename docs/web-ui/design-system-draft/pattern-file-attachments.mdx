@@ -86,19 +86,30 @@ Dragging a file from the desktop or a mail client is faster than browsing for it
 | How it works | Dropped files are handed to the screen's own upload button, which uploads them as if chosen in the file picker | Its own component, with its own `onUpload` |
 | Drop target | The component that has the override, for example the whole dialog or a thread pane | `anchor` on a panel, `detection="browser"` |
 | Drag-over look | The theme class `attachment-drag-entered` (a dashed border, `--zk-attachment-drag-border-color`) | Its own content and styling |
-| Limits | The upload button's: `multiple` and `maxsize` from `getUploadSetting()` | `accept`, `maxsize`, `maxFileCount` |
+| Limits | The upload button's: `multiple`, `accept` and `maxsize` (see [Size limit](#size-limit)) | `accept`, `maxsize`, `maxFileCount` |
 | Files on the server | `onUpload` of the upload button (`UploadEvent.getMedias()`) | `onUpload` of the `Dropupload` |
 
 Use the iDempiere drop area. It needs no licence and no new code, and it keeps the upload button, so the keyboard path and the limits are the same for both ways of attaching.
 
 - **The upload button must be there.** The drop area has nothing to hand files to without it. Where the button is removed (a read-only record), do not turn the drop area on, as `WAttachment` does.
 - **Tell users they can drop.** The dashed border appears only while dragging; the limits line or the empty state can say "Drop files here or choose files".
-- **Check on the server.** Neither the drop area nor the file picker filters types; check type and size in `onUpload`.
+- **Check on the server.** `accept` only pre-filters the file picker; check type and size of each file in `onUpload`.
 
-With ZK EE, two points need care if `Dropupload` is used instead:
+With ZK EE, `Dropupload` has the same size behaviour as the upload button (below), and its `accept` is checked only in the browser.
 
-- **One file over `maxsize` cancels the whole drop.** To keep the good files, set a generous `maxsize` and check each file's size in `onUpload`, then report the ones that are too big.
-- **`accept` is checked only in the browser.** Check the type on the server too.
+### Size limit
+
+ZK's `maxsize` is a limit on **the total of all files in one pick or drop**, in kilobytes, not on each file. When the total is over it, the browser refuses the whole batch with ZK's size message, and nothing reaches the server. `getUploadSetting()` puts `ZK_MAX_UPLOAD_SIZE` in `maxsize`, so with that key set, picking two large files refuses both, even when each is under the limit.
+
+To keep the good files and name each rejected one:
+
+- Set the browser limit to the batch limit: the largest file allowed times the most files allowed in one pick.
+- Check each file's size and type on the server in `onUpload`, keep the good ones and report each rejected file.
+- Use `accept=` to pre-filter the picker by type; separate types with `|`, because `,` separates the upload options.
+
+Progress: ZK shows a pop-up with a progress bar and a Cancel per file. A screen can replace it with its own viewer class, given as an extra upload option; dropped files use it too.
+
+<!-- Size limit: zul-10.3.0.1.jar web/js/zul/Upload.ts:131-143 (options maxsize, multiple, accept, suppressedErrors, native, other = viewer class), 189 (accept, | to ,), 471-487 (_passSizeCheck sums all files, maxsize * 1024, refuses the batch). -->
 
 <!-- iDempiere drop area: org.adempiere.ui.zk/WEB-INF/src/web/js/org/idempiere/commons/input.js:50-100 (zk.Widget bind_ override: _id_isFileDragDropArea, drop hands dataTransfer.files to the input of the widget _id_uploadButtonId and fires change; class attachment-drag-entered), panel/WAttachment.java:255-266 (overrides set only when not read-only), org.idempiere.zk.iceblue_c.theme/.../theme.css.dsp:296-298 (dashed border). Dropupload: docs.zkoss.org zk_component_ref/dropupload (EE edition mark; anchor, detection, accept since 10.0.0, maxsize cancels the whole upload, maxFileCount since 8.5.2). Not in zul-10.3.0.1.jar (checked). -->
 
@@ -108,7 +119,7 @@ With ZK EE, two points need care if `Dropupload` is used instead:
 | --- | --- |
 | Clicks Attach | The browser's file picker opens. |
 | Chooses or drops files | Each file uploads; the list shows it when done. |
-| Uploads a file over the size limit | The file is not attached and a message names the limit. |
+| Picks or drops files over the size limit | Over the batch limit: ZK refuses the whole pick and names the limit. Over a per-file limit checked on the server: that file is not attached and a message names it. |
 | Deletes a file | A confirmation asks first, for one file and for Delete all. |
 | Selects a file in the Attachment dialog | The preview shows it, when the browser can display the type. |
 | Opens the dialog on a read-only record | Load and Delete are not offered; files can be viewed and saved. |
@@ -145,7 +156,7 @@ Icons come from the theme, by name: the attachment, import, export, file, zip an
 </DoDont>
 
 - Do keep the good files when one file of several fails, and say which one failed.
-- Do read the size limit from `ZK_MAX_UPLOAD_SIZE`, so each tenant can set it.
+- Do read the size limit from the System Configurator, so each tenant can set it, and check each file on the server: the browser limit covers the whole pick.
 - Do keep a file with the same name as an existing one under a unique name, or ask; never replace it silently.
 - Do offer HTML, SVG and XML files as downloads only, never shown inline: they can carry scripts.
 - Don't build an own attachment screen for records: open the Attachment dialog.
@@ -160,14 +171,14 @@ Procure to pay: the scanned vendor invoice is attached to the AP invoice when it
 
 | To | Set | Where |
 | --- | --- | --- |
-| Limit the size of one uploaded file | `ZK_MAX_UPLOAD_SIZE` (kilobytes, per tenant; 0 means ZK's default) | System Configurator |
+| Limit the size of one pick or drop (all files together) | `ZK_MAX_UPLOAD_SIZE` (kilobytes, per tenant; 0 or missing means ZK's default) | System Configurator |
 
-<!-- TODO: verify: ZK_MAX_UPLOAD_SIZE unit (ZK maxsize is in KB) and ZK's default when the key is 0 or missing (zk.xml max-upload-size, ZK default 5120 KB). -->
+<!-- TODO: verify: ZK's limit when ZK_MAX_UPLOAD_SIZE is 0 or missing (zk.xml max-upload-size; ZK's default is 5120 KB). -->
 
 <details>
 <summary>For developers</summary>
 
-- `AdempiereWebUI.getUploadSetting()` returns `true,native`, plus `,maxsize=<n>` when `ZK_MAX_UPLOAD_SIZE` is set for the tenant. Pass it to `Button.setUpload`; prefix `multiple=true,` for several files, as `WAttachment` does.
+- `AdempiereWebUI.getUploadSetting()` returns `true,native`, plus `,maxsize=<n>` when `ZK_MAX_UPLOAD_SIZE` is set for the tenant. Pass it to `Button.setUpload`; prefix `multiple=true,` for several files, as `WAttachment` does. `maxsize` is in kilobytes and covers all files of one pick together.
 - Drop area: on the target component, `setWidgetOverride("_id_uploadButtonId", "'" + uploadButton.getUuid() + "'")` and `setWidgetOverride("_id_isFileDragDropArea", "true")`. Dropped files then arrive as an `onUpload` of that button.
 - Listen for `Events.ON_UPLOAD`; the event is an `UploadEvent` and `getMedias()` gives the files.
 - `WAttachment` hides Load, Delete and Delete all when `MAttachment.isReadOnly(false)` is true, and asks `AttachmentDelete?` / `AttachmentDeleteEntry?` before deleting.

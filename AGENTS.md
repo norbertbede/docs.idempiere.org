@@ -13,6 +13,7 @@ Task-specific instructions live in `.agents/skills/<name>/SKILL.md`. Read the ma
 | When you are... | Read |
 |---|---|
 | Writing or updating a New Feature page, a migration note for a breaking change, or moving a page from `in-development` to a version folder | `.agents/skills/idempiere-feature-docs/SKILL.md` |
+| Running or extending the documentation persona test, or updating `docs-review/control-checklist.md` after documentation changes | `.agents/skills/docs-persona-test/SKILL.md` |
 
 Instructions for working on the iDempiere core code live in the core repository's own `AGENTS.md`.
 

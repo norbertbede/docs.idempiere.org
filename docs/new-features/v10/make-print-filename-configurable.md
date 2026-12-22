@@ -18,7 +18,7 @@ This enhancement allows you to configure the human readable print file name inst
 
 The pattern  "SCO@DocumentNo@" generate pdf with human readable filename SCO20210406-001 instead InvoiceFormatGroup_5099627889056305320.pdf
 
-The solution supports default printformat item and translations ​ as well as standard iDempiere form documents and Jasper report-based documents.
+The solution supports default printformat item and translations  as well as standard iDempiere form documents and Jasper report-based documents.
 
 **Setup/Usage**
 
@@ -28,3 +28,5 @@ The solution supports default printformat item and translations ​ as well as s
 1. * A. invoice_@DocumentNo@
 1. * B. rechnung_@DocumentNo@ (on _trl)
 1. * C. SO_@DocumentNo@_@C_BPartner_ID&lt;Name&gt;@_@#AD_User_ID&lt;Name&gt;@
+
+See also: [Translate documents and printouts](/docs/translation-localization/translate-documents-and-printouts).

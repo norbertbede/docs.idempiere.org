@@ -157,6 +157,8 @@ Write a key in code format: `ZK_THEME`. When a page introduces or depends on key
 | --- | --- | --- | --- |
 | `EXAMPLE_KEY` | `N` | System | Example row. Replace it with the real key. |
 
+The [System Configurator](/docs/basic-development/system-configurator) reference page lists every key and uses its own columns: Key, What it does, Values, Reference. To add a key there, follow the row format in the comment above its tables.
+
 Never guess a key name or default value. Look it up in the System Configurator window or in the core migration scripts.
 
 ## Writing style
@@ -235,12 +237,29 @@ Use Docusaurus admonitions for content that needs to stand out:
 
 ## Code examples
 
-- Give every code block a language, such as `java`, `sql`, `xml`, `bash`, `properties` or `yaml`.
+- Give every code block a language, such as `java`, `sql`, `xml`, `bash`, `properties` or `yaml`. Use `text` for file names, folder trees, console output and anything else without a fitting language. Write the language in lower case (`sql`, not `SQL`). The allowed languages are listed under MD040 in `.markdownlint-cli2.jsonc`. A code block without a language, or with one that is not on the list, fails the pull request checks.
 - When the code belongs in a file, add a `title` with the file path, for example `title="src/com/example/callout/MyCallout.java"`.
 - Show complete code a reader can copy: include the `package` line and all `import` lines.
 - Say which iDempiere version you tested the code on, in a sentence before the block.
 - For SQL, say whether it is for PostgreSQL, Oracle or both. Show PostgreSQL first when only one is given.
 - Do not leave trailing spaces or runs of blank lines in code.
+
+### Checking Java snippets
+
+Check the Java blocks on a page against the iDempiere source before you open a pull request. The check does not compile the code or look at method calls. It checks that the classes exist, and that each full class has a `package` line, a `title` and its imports.
+
+1. Keep a local clone of iDempiere. The check only reads its git data and changes nothing. It uses `upstream/master`, then `origin/master`, then `master`, whichever the clone has first. To check another version, add `--ref`, for example `--ref upstream/release-13`.
+2. Run it on the pages you changed:
+
+   ```bash
+   npm run lint:java -- --source ~/src/idempiere docs/basic-development/plugin-development/plugin-eventhandler.md
+   ```
+
+3. Read the result:
+   - An **error** is an `org.adempiere`, `org.compiere` or `org.idempiere` import that does not exist in that version, or exists in another package. The message names the right class when there is one. Fix errors before the merge. The exit code is 1.
+   - A **warning** is a full class without a `package` line or a `title`, or a class that is used but not imported. Fix the warnings on the code you change.
+
+The check skips classes that the page declares itself, such as `MyEventHandler`, and types from `java.*`, `org.osgi.*` and `org.zkoss.*`. A block without a class declaration is a fragment. The check looks at its imports but does not ask for a `package`, `title` or `import` lines. The check is not part of the pull request checks.
 
 ## Screenshots
 
@@ -269,6 +288,7 @@ Each pull request runs these checks on the pages it changes. Findings show up as
 - **markdownlint** checks heading levels, list style and trailing spaces. Configuration: `.markdownlint-cli2.jsonc`.
 - **Vale** checks the words to avoid, em dashes and sentence-case headings. Rules: `styles/iDempiere/`.
 - **Frontmatter check** reports missing or invalid frontmatter fields. Run it locally with `npm run lint:frontmatter`. For a new page, run `node scripts/check-frontmatter.js --strict <page>`.
+- **Java snippet check** compares the imports and class names in Java code blocks with the iDempiere source. It is not part of the pull request checks. See [Checking Java snippets](#checking-java-snippets).
 - **Link check** runs once a week on external links and reports broken ones.
 
 ### What blocks a merge
@@ -283,6 +303,7 @@ On a page that already exists, the pull request only has to keep its own changes
 
 - Vale finds no em dashes and no words to avoid on the lines you add or change.
 - Frontmatter fields that are set have the right format, for example `last_reviewed: 2026-10-19` or `applies_to: ">=9"`.
+- Every code block has a language from the allowed list. Use `text` when no other language fits.
 
 <!-- vale iDempiere.AvoidWords = NO -->
 If Vale flags a word that is correct in context, such as "leverage" as a noun in "financial leverage", turn the rule off around that line and turn it back on after it:

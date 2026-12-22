@@ -7,7 +7,7 @@ to work out navigation, click depth, links and metadata.
 
 Usage:
   docmap.py [ROOT] [--out .codemap/DOCMAP.md] [--files] [--if-stale]
-            [--checklist docs-review/control-checklist.md] [--quiet]
+            [--checklist .agents/skills/docs-personas/references/question-checklist.md] [--quiet]
 
   --if-stale   exit quickly if the existing map matches HEAD + worktree state
   --files      also list one line per page
@@ -418,7 +418,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("root", nargs="?", default=".")
     ap.add_argument("--out", default=".codemap/DOCMAP.md")
-    ap.add_argument("--checklist", default="docs-review/control-checklist.md")
+    ap.add_argument("--checklist", default=".agents/skills/docs-personas/references/question-checklist.md")
     ap.add_argument("--files", action="store_true")
     ap.add_argument("--if-stale", action="store_true")
     ap.add_argument("--quiet", action="store_true")

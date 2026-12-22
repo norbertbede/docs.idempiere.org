@@ -9,7 +9,7 @@ The docs state some basic facts differently on different pages. A reader cannot 
 
 ## Scorecard
 
-Persona test on `main` at `d5b1abc7f`, 90 reader questions. Details in [persona-review-2026-11.md](./persona-review-2026-11.md) and [control-checklist.md](./control-checklist.md).
+Persona test on `main` at `d5b1abc7f`, 90 reader questions. Details in [persona-review.md](./archive/2026-11/persona-review.md) and [question-checklist.md](./question-checklist.md).
 
 | Persona | Questions | ✅ | 🟡 | ❌ | 🔀 |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Persona test on `main` at `d5b1abc7f`, 90 reader questions. Details in [persona-
 | AI agent | 6 | 3 | 2 | 0 | 1 |
 | **Total** | **90** | **16** | **40** | **17** | **17** |
 
-Each row counts one persona's questions by grade: ✅ answered within 2 clicks, 🟡 partial or hard to find, ❌ not answered, 🔀 two pages disagree or the answer is in the wrong section. The facts on this sheet cause most of the 🔀. [persona-review-2026-11.md](./persona-review-2026-11.md#scorecard) explains the grades in full.
+Each row counts one persona's questions by grade: ✅ answered within 2 clicks, 🟡 partial or hard to find, ❌ not answered, 🔀 two pages disagree or the answer is in the wrong section. The facts on this sheet cause most of the 🔀. [persona-review.md](./archive/2026-11/persona-review.md#scorecard) explains the grades in full.
 
 ### Questions these facts affect
 

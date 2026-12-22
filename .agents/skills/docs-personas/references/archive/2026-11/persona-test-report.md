@@ -1,8 +1,10 @@
 # Documentation review: persona test report
 
+> Archived. Results and method as of 2026-11-19. Current grades: [question-checklist.md](../../question-checklist.md). Current rubric: [run-test.md](../../run-test.md#grading-rubric). File and skill names below are from that time.
+
 This report explains why we review the documentation with personas, how the test works, and what it found on `main`.
 
-The reusable question list and the grades are in [control-checklist.md](./control-checklist.md).
+The reusable question list and the grades are in [question-checklist.md](../../question-checklist.md).
 
 ## Contents
 
@@ -91,7 +93,7 @@ First run on `main`, 2026-11-19, at `d5b1abc7f`. This is the baseline for later 
 
 16 of 90 questions, 18%, get a complete answer where the reader looks first.
 
-The grades per question, 17 contradictions, other findings and proposed questions are in [control-checklist.md](./control-checklist.md).
+The grades per question, 17 contradictions, other findings and proposed questions are in [question-checklist.md](../../question-checklist.md).
 
 ## How to re-run the test
 
@@ -107,7 +109,7 @@ The skill:
 1. Records the commit and branch.
 2. Runs one reviewer per persona in parallel.
 3. Grades every question with the rubric above.
-4. Updates [control-checklist.md](./control-checklist.md): grades, "Last run", the run log with a reason for every grade change, contradictions, other findings and proposed questions.
+4. Updates [question-checklist.md](../../question-checklist.md): grades, "Last run", the run log with a reason for every grade change, contradictions, other findings and proposed questions.
 5. Recounts the scorecard from the question tables.
 
 It never edits `docs/` during a run. Testing and fixing are separate steps.
@@ -116,7 +118,7 @@ The skill was tested before it was adopted. Without it, an agent changed a grade
 
 ### By hand
 
-1. Open [control-checklist.md](./control-checklist.md).
+1. Open [question-checklist.md](../../question-checklist.md).
 2. For each persona, start at the section listed and try to answer every question from the site.
 3. Grade each answer with the rubric. Update "Where the answer is today".
 4. Recount the scorecard, and add a line to the run log for every grade change.

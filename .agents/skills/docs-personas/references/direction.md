@@ -2,8 +2,8 @@
 
 This document proposes where docs.idempiere.org should go over the next releases, and how to get there in small steps. It builds on the persona review of November 2026 and on what the repository already has.
 
-- Evidence: [persona-review-2026-11.md](./persona-review-2026-11.md) (method, scorecard, action plan) and [control-checklist.md](./control-checklist.md) (every question and grade)
-- Facts to confirm first: [facts-sheet-2026-11.md](./facts-sheet-2026-11.md)
+- Evidence: [persona-review.md](./archive/2026-11/persona-review.md) (method, scorecard, action plan) and [question-checklist.md](./question-checklist.md) (every question and grade)
+- Facts to confirm first: [facts-sheet.md](./facts-sheet.md)
 - Status: proposal for the maintainers
 
 ## Why a direction
@@ -82,7 +82,7 @@ A one-time move of all pages was tried on a branch in October 2026. It did not i
 
 Today the stable version is 12 on some pages and 13 on others, and the minimum PostgreSQL version is 10, 11, 13 or 14. These conflicts make 9 questions fail. Fixing the pages once is not enough: the next release would bring them back.
 
-1. A maintainer confirms the values in the [facts sheet](./facts-sheet-2026-11.md).
+1. A maintainer confirms the values in the [facts sheet](./facts-sheet.md).
 2. `platform-requirements/*.yml`, which already feeds the Compare versions page, becomes the only source for: stable and development version, Java, PostgreSQL, Oracle and the Docker image tag.
 3. Small MDX components insert these values into pages, for example the current stable version or the minimum PostgreSQL version of a release line.
 4. A check in CI reports version numbers typed into prose outside release notes. The docs map already finds them.
@@ -137,7 +137,7 @@ The number to track is ✅ in the persona test. The goal is that every question 
 
 ## Roadmap
 
-The six phases of the [action plan](./persona-review-2026-11.md#action-plan) are the first steps of this direction:
+The six phases of the [action plan](./archive/2026-11/persona-review.md#action-plan) are the first steps of this direction:
 
 | Phase | Starts this part of the direction |
 |---|---|

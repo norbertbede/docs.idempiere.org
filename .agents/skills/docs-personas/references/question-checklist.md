@@ -2,30 +2,13 @@
 
 A task-based test of the documentation. Each question is one that a real reader asks. For each, try to answer it from the site the way that reader would: start at the sidebar section for their role, read its landing page, then follow the sidebar. Use site search only as a fallback.
 
-Re-run this checklist after every round of documentation changes and update the grades. The `docs-persona-test` agent skill in `.agents/skills/docs-persona-test/` runs it.
+Re-run this checklist after every round of documentation changes and update the grades. [run-test.md](./run-test.md) describes how to run it.
 
 ## Grades
 
-Apply the first row that matches, top to bottom.
+✅ answered, 🟡 partial or hard to find, ❌ not answered, 🔀 conflicting or in the wrong place.
 
-| Grade | Rule |
-|---|---|
-| ❌ | No page answers it, including search |
-| 🔀 | Two pages give conflicting answers, or the answer is only in another persona's start section, or a page needed first comes later in the sidebar |
-| 🟡 | The answer is partial, or only in release notes, or needs 3 or more hops from the start section's landing page, or only findable with search |
-| ✅ | A complete answer on a page reachable from the start section's landing page in 2 hops or fewer |
-
-A hop is one click: a category card, a sidebar item, or a link inside a page. A grade changes only when the docs change or a different rubric row applies.
-
-Release notes are `docs/new-features/`, `docs/release-changelogs/` and `docs/migration-notes/`. They are shared by all personas. An answer found only there is 🟡 ("only in release notes"), not 🔀 ("another persona's start section").
-
-Clarifications, added on 2026-11-19 after two runs on the same commit disagreed on 8 questions:
-
-1. "Only in another persona's start section" applies only when the persona's own start section has nothing on the topic. If the own section has part of the answer, grade 🟡.
-2. A page that says it is outdated, for example "applies to versions before 9", does not conflict with newer pages. Grade 🟡 when the current answer is only elsewhere. Two pages that state different facts without such a label are 🔀.
-3. A partial answer has at least one step or fact that answers the question as asked. A definition does not answer "How do I...", and code that uses a framework does not answer "What is it?". Without such a step or fact, grade ❌.
-
-The questions and the rubric come from an earlier run on the `refactor/docs-ia` branch, which split the docs into one tab per audience. That structure was not adopted. The first run on `main` is a new baseline. Do not compare its totals with the branch run.
+The exact rules are in one place only, the [grading rubric](./run-test.md#grading-rubric). Read it before grading, also when you grade by hand.
 
 ## Scorecard
 

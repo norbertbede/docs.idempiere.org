@@ -1,9 +1,11 @@
 # Persona review of docs.idempiere.org, November 2026
 
+> Archived. Results and method as of 2026-11-19. Current grades: [question-checklist.md](../../question-checklist.md). Current rubric: [run-test.md](../../run-test.md#grading-rubric). File and skill names below are from that time.
+
 This document explains how we measure the iDempiere documentation, how the score is counted, what the first measurement on `main` found, and what we plan to do about it.
 
 - Measured on: 2026-11-19, `main` at `d5b1abc7f`
-- Question list and grades per question: [control-checklist.md](./control-checklist.md)
+- Question list and grades per question: [question-checklist.md](../../question-checklist.md)
 - Agent skill that runs the test: `.agents/skills/docs-persona-test/SKILL.md`
 
 ## Summary
@@ -126,7 +128,7 @@ What the totals say:
 - **16 of 90 (18%) are answered.** Most readers do not find a complete answer where they look first.
 - **40 are partial.** The content often exists, but in release notes, in fragments, or deeper than readers look. These are the cheapest to improve, because the facts are already written.
 - **17 have no answer.** These need new pages, written by people who know the topic.
-- **17 run into conflicts or the wrong section.** 9 of them come from pages that disagree on facts such as the stable version. A maintainer can settle those quickly. See [facts-sheet-2026-11.md](./facts-sheet-2026-11.md).
+- **17 run into conflicts or the wrong section.** 9 of them come from pages that disagree on facts such as the stable version. A maintainer can settle those quickly. See [facts-sheet.md](../../facts-sheet.md).
 - **By persona:** the integrator has no answered question and no section of its own. The evaluator has 6 of 12 questions in conflict or in the wrong place, mostly because the introduction states few facts. Developers and the AI agent do best, because the plug-in tutorials and `llms.txt` are complete.
 
 ### Consistency check
@@ -341,7 +343,7 @@ The checklist lists about 30 other findings. They do not change a grade, but rea
 ## How to re-measure
 
 1. Build the docs map: `python3 .agents/skills/docs-persona-test/scripts/docmap.py . --if-stale`. It lists the sidebar, click depth per persona, links between sections, metadata problems and every line that states a version. It is generated and never committed.
-2. Run the persona test with the `docs-persona-test` agent skill, or by hand with [control-checklist.md](./control-checklist.md). Reviewers get only the question texts, not earlier grades.
+2. Run the persona test with the `docs-persona-test` agent skill, or by hand with [question-checklist.md](../../question-checklist.md). Reviewers get only the question texts, not earlier grades.
 3. The run records the commit, grades every question, logs each grade change with its reason, and recounts the totals.
 4. Compare the new totals with this baseline: 16 ✅, 40 🟡, 17 ❌, 17 🔀 at `d5b1abc7f`.
 5. Before Phase 6, check the question list against real community questions, and add the frequent ones that are missing.

@@ -1,9 +1,4 @@
----
-name: docs-persona-test
-description: Use when asked to run, re-run or extend the documentation persona test, grade the docs against reader questions, or update docs-review/control-checklist.md after documentation changes.
----
-
-# Docs persona test
+# Run the persona test
 
 ## Overview
 
@@ -11,17 +6,16 @@ Grade the docs by trying to answer real reader questions the way that reader nav
 
 Files:
 
-- `docs-review/control-checklist.md`: questions, grades, scorecard, contradictions.
-- `docs-review/persona-test-report.md`: method, findings, backlog.
-- `.codemap/DOCMAP.md`: generated map of the docs (sidebar, click depth per persona, links, metadata, version facts). Built by `scripts/docmap.py` in this skill. Never commit or edit it.
+- [question-checklist.md](./question-checklist.md): questions, grades, scorecard, contradictions, run log.
+- `.codemap/DOCMAP.md` in the repository root: generated map of the docs (sidebar, click depth per persona, links, metadata, version facts). Built by `scripts/docmap.py` of this skill. Never commit or edit it.
 
 ## Run
 
 1. Record the run: `git rev-parse --short HEAD` and `git branch --show-current`.
-2. Build the docs map: `python3 .agents/skills/docs-persona-test/scripts/docmap.py . --if-stale`. Check that the header `head=` matches the commit from step 1. For the AI agent persona, also run `npm run build`, so `build/llms.txt` exists.
+2. Build the docs map: `python3 .agents/skills/docs-personas/scripts/docmap.py . --if-stale`. Check that the header `head=` matches the commit from step 1. For the AI agent persona, also run `npm run build`, so `build/llms.txt` exists.
 3. Pick personas: the ones the user named, else all in the checklist.
 4. For two or more personas, dispatch one read-only reviewer per persona, in parallel, with the reviewer brief below. For one persona, follow the brief yourself.
-5. Merge the results into `control-checklist.md` (see Output).
+5. Merge the results into `question-checklist.md` (see Output).
 6. Recount the scorecard from the question tables. Never edit totals by hand.
 7. Tell the user: scores before and after, every grade change with its reason, new contradictions.
 
@@ -52,7 +46,7 @@ Clarifications, from comparing two runs on the same commit:
 
 ## Reviewer brief
 
-Each reviewer receives: the path to `.codemap/DOCMAP.md`, the persona row (start section, goal), the question ids and texts only (copied into the brief, without grades or evidence), the rubric above, and these steps. Reviewers do not open `control-checklist.md`, so earlier grades cannot steer them:
+Each reviewer receives: the path to `.codemap/DOCMAP.md`, the persona row (start section, goal), the question ids and texts only (copied into the brief, without grades or evidence), the rubric above, and these steps. Reviewers do not open `question-checklist.md`, so earlier grades cannot steer them:
 
 1. Read `.codemap/DOCMAP.md` first. It gives the sidebar order, how many clicks each page is from the persona's start, which pages link to each other, and every line that states a version. Use it for hop counts and to choose which pages to open. Do not re-read the whole section to rebuild the navigation. If the map and a page disagree, trust the page and report the difference.
 2. Open the start section's landing page, then the pages the map and the questions point to. The AI agent starts at `/llms.txt`, which the build generates (`docusaurus-plugin-llms` in `docusaurus.config.js`).
@@ -64,7 +58,7 @@ Each reviewer receives: the path to `.codemap/DOCMAP.md`, the persona row (start
 
 ## Output
 
-In `control-checklist.md`:
+In `question-checklist.md`:
 
 - Update each persona table (grade and "Where the answer is today").
 - Set "Last run" to `date (commit)` for each tested persona.

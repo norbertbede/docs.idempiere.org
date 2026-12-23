@@ -1,4 +1,4 @@
-# Path for business users
+# Path for users
 
 > Reading path for people who use iDempiere in daily work, from the first login to working confidently with windows and records.
 

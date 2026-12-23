@@ -194,11 +194,7 @@ Extend `AnnotationBasedColumnCalloutFactory` and register it as an `IColumnCallo
 ```java
 @Component(service = IColumnCalloutFactory.class)
 public class MyAnnotationCalloutFactory extends AnnotationBasedColumnCalloutFactory {
-    // Packages to scan for @Callout annotations. Subpackages are not scanned.
-    @Override
-    protected String[] getPackages() {
-        return new String[] {"com.example.callout"};
-    }
+    // The base class automatically scans for @Callout annotations
 }
 ```
 

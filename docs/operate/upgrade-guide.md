@@ -98,8 +98,7 @@ Do not apply updates directly in production without validating first in staging.
 
 ```shell
 cd /opt/idempiere-server
-# this URL is for 13, use the one for your version
-./update.sh https://jenkins.idempiere.org/job/iDempiere13/ws/org.idempiere.p2/target/repository/
+./update.sh
 ```
 
 This script downloads and applies the latest patches from the official repository.

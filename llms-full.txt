@@ -72,35 +72,6 @@ This path is for system administrators and DevOps engineers who run iDempiere se
 
 ---
 
-## Path for business users
-
-This path is for people who enter and look up data in iDempiere: sales, purchasing, warehouse, finance and back-office staff. It takes you from your first login to working on your own. Applies to all iDempiere versions.
-
-You need a user name and password from your administrator, or you can use one of the demo systems listed on the [Start here](./index.md#new-to-idempiere) page.
-
-### 1. Get oriented
-
-1. [Vocabulary](../use/vocabulary.md): the handful of terms you will meet everywhere, such as Tenant, Organization and Role.
-2. [Log in](../use/login.md): sign in and choose your Tenant, Role and Organization.
-3. [Getting started](../use/getting-started.md): a first walk through the home screen and the basic actions.
-
-### 2. Learn the workspace
-
-1. [Window handling](../use/window-handling.md): favorites, recent items, activities, views and the toolbar of a window.
-2. [System overview](../use/system-overview.md): a tour of the GardenWorld demo company and the ERP functions it covers.
-
-### 3. Work with master data
-
-[Business Partner](../use/business-partner.md) explains customers, vendors and employees, and how to create one.
-
-### Where to go next
-
-- Your company's own processes and naming come from your implementer. Ask them for the windows and reports you will use most.
-- See what changed in your version in [Releases](../releases/index.md).
-- If your screens are in another language, read [Translation and localization](../configure/localization/index.md).
-
----
-
 ## Path for contributors
 
 This path is for everyone who wants to improve iDempiere itself: by reporting bugs, writing code, reviewing pull requests, translating or writing documentation. You do not need to be a developer for most of it. Applies to all iDempiere versions.
@@ -309,6 +280,35 @@ The built-in web client is extended with plug-ins, not over the REST API. Set up
 
 ---
 
+## Path for users
+
+This path is for people who enter and look up data in iDempiere: sales, purchasing, warehouse, finance and back-office staff. It takes you from your first login to working on your own. Applies to all iDempiere versions.
+
+You need a user name and password from your administrator, or you can use one of the demo systems listed on the [Start here](./index.md#new-to-idempiere) page.
+
+### 1. Get oriented
+
+1. [Vocabulary](../use/vocabulary.md): the handful of terms you will meet everywhere, such as Tenant, Organization and Role.
+2. [Log in](../use/login.md): sign in and choose your Tenant, Role and Organization.
+3. [Getting started](../use/getting-started.md): a first walk through the home screen and the basic actions.
+
+### 2. Learn the workspace
+
+1. [Window handling](../use/window-handling.md): favorites, recent items, activities, views and the toolbar of a window.
+2. [System overview](../use/system-overview.md): a tour of the GardenWorld demo company and the ERP functions it covers.
+
+### 3. Work with master data
+
+[Business Partner](../use/business-partner.md) explains customers, vendors and employees, and how to create one.
+
+### Where to go next
+
+- Your company's own processes and naming come from your implementer. Ask them for the windows and reports you will use most.
+- See what changed in your version in [Releases](../releases/index.md).
+- If your screens are in another language, read [Translation and localization](../configure/localization/index.md).
+
+---
+
 ## Start here
 
 import CardGrid from '@site/src/components/CardGrid';
@@ -323,9 +323,9 @@ iDempiere is an open source ERP, CRM and SCM system. Choose your role to get a s
 
   Learn what it does and try the demo in your browser.
 
-- **Business users**
+- **Users**
 
-  [Work with iDempiere](./for-business-users.md)
+  [Work with iDempiere](./for-users.md)
 
   Log in, find your way around windows and records, and learn the vocabulary.
 
@@ -3130,11 +3130,7 @@ Extend `AnnotationBasedColumnCalloutFactory` and register it as an `IColumnCallo
 ```java
 @Component(service = IColumnCalloutFactory.class)
 public class MyAnnotationCalloutFactory extends AnnotationBasedColumnCalloutFactory {
-    // Packages to scan for @Callout annotations. Subpackages are not scanned.
-    @Override
-    protected String[] getPackages() {
-        return new String[] {"com.example.callout"};
-    }
+    // The base class automatically scans for @Callout annotations
 }
 ```
 
@@ -4428,11 +4424,7 @@ To enable annotation scanning, create an OSGi component that extends `Annotation
     property = {"service.ranking:Integer=1"}
 )
 public class MyAnnotationFormFactory extends AnnotationBasedFormFactory {
-    // Packages to scan for @Form annotations. Subpackages are not scanned.
-    @Override
-    protected String[] getPackages() {
-        return new String[] {"com.mycompany.webui.apps.form"};
-    }
+    // The base class automatically scans for @Form annotations
 }
 ```
 
@@ -5678,11 +5670,7 @@ To enable annotation scanning, create an OSGi component that extends `Annotation
     property = {"service.ranking:Integer=1"}
 )
 public class MyAnnotationProcessFactory extends AnnotationBasedProcessFactory {
-    // Packages to scan for @Process annotations. Subpackages are not scanned.
-    @Override
-    protected String[] getPackages() {
-        return new String[] {"com.example.process"};
-    }
+    // The base class automatically scans for @Process annotations
 }
 ```
 
@@ -7024,14 +7012,14 @@ The purpose of this page is to help you get iDempiere up and running with docker
 
 ### Docker Quick Start
 iDempiere Docker uses a postgres admin password and user to create a clean database, example `POSTGRES_PASSWORD=postgres`
-This is just an example, please choose a safer password for your instance, also you may need to change the postgres port in case you have one previously running, example `-p 5433:5432`. You could use any postgres version >= 14, in this example we use 16.
+This is just an example, please choose a safer password for your instance, also you may need to change the postgres port in case you have one previously running, example `-p 5433:5432`. You could use any postgres version >= 11, in this example we use 16.
 
 ```shell
 docker run -d --name postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
 ```
 
 ```shell
-docker run -d --name idempiere -p 8443:8443 --link postgres:postgres idempiereofficial/idempiere:13-release
+docker run -d --name idempiere -p 8443:8443 --link postgres:postgres idempiereofficial/idempiere:12-release
 ```
 then you can follow the creation of the server using
 ```shell
@@ -7048,7 +7036,7 @@ version: '3.7'
 
 services:
   idempiere:
-    image: idempiereofficial/idempiere:13-release
+    image: idempiereofficial/idempiere:12-release
     volumes:
       - idempiere_config:/opt/idempiere/configuration
       - idempiere_plugins:/opt/idempiere/plugins
@@ -7480,7 +7468,7 @@ This is to be used when you don't have a graphical environment, and is non-inter
 
 ### Import the Database
 
-This is the default way to import the database for oracle (>=23ai) and postgresql (>=14):
+This is the default way to import the database for oracle (>=12c) and postgresql (>=10):
 
 After setting up the server (is a prerequisite) you can run:
 
@@ -7566,8 +7554,8 @@ It's also important to take a backup of the database. The RUN_SyncDB process at 
 ```shell
 # stop the server
 cd $IDEMPIERE_HOME   # change to the folder where your iDempiere is installed, usually recommended /opt/idempiere-server
-bash update.sh https://jenkins.idempiere.org/job/iDempiere13/ws/org.idempiere.p2/target/repository/
-# this URL is for 13 - if you want to keep up to date with master (a.k.a 14 Development Build) then use:
+bash update.sh https://jenkins.idempiere.org/job/iDempiere11/ws/org.idempiere.p2/target/repository/
+# this URL is for 12 - if you want to keep up to date with master (a.k.a 13 Development Build) then use:
 # bash update.sh https://jenkins.idempiere.org/job/iDempiere/ws/org.idempiere.p2/target/repository/
 bash sign-database-build-alt.sh
 cd utils
@@ -7761,8 +7749,7 @@ Do not apply updates directly in production without validating first in staging.
 
 ```shell
 cd /opt/idempiere-server
-# this URL is for 13, use the one for your version
-./update.sh https://jenkins.idempiere.org/job/iDempiere13/ws/org.idempiere.p2/target/repository/
+./update.sh
 ```
 
 This script downloads and applies the latest patches from the official repository.
@@ -12578,7 +12565,7 @@ Now that you're familiar with the basics, you're ready to explore iDempiere furt
 
 This area is for people who work in the iDempiere web client every day. It explains the screens, the basic actions and the terms that are the same in every industry. Applies to all iDempiere versions.
 
-New to iDempiere? Follow the [path for business users](../start-here/for-business-users.md), which lists these pages in reading order.
+New to iDempiere? Follow the [path for users](../start-here/for-users.md), which lists these pages in reading order.
 
 ### Tutorials
 

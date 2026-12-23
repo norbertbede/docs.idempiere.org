@@ -1,0 +1,1 @@
+(globalThis.webpackChunkidempiere_id_github_io=globalThis.webpackChunkidempiere_id_github_io||[]).push([[43025],{7349(i,e,h){"use strict";h.d(e,{A:()=>s});var b=h(58291);const s=b},45741(){}}]);
